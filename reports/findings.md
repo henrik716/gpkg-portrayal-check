@@ -10,7 +10,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 | inconsistent | The document does the same thing differently in different places | 3 | 0 |
 | unstated | The example SQL decides something the text leaves open | 10 | 2 |
 | missing | A reference, test, declaration or definition the document needs is not there | 19 | 0 |
-| editorial | Wording, typos, and examples that don't run | 10 | 0 |
+| editorial | Wording, typos, and examples that don't run | 11 | 0 |
 
 ## OGC 24-050: GeoPackage Extension for Portrayal Information
 
@@ -105,6 +105,8 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **unstated** · The example SQL makes `gpkgext_fonts.name` unique; the requirement text doesn't say so. <sub>`unique/gpkgext_fonts/name`</sub>
   - SQL: `name TEXT UNIQUE`
 - **missing** · No abstract test targets this requirement. <sub>`abstract-test:/req/geopackage-styling/fonts`</sub>
+- **editorial** · The link to the Mapbox Fonts API, `https://docs.mapbox.com/api/maps/font`, returns 404; `https://docs.mapbox.com/api/maps/fonts/` is the page (both checked 2026-12-02). ([06-styling.adoc:187](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/06-styling.adoc#L187)) <sub>`editorial/mapbox-fonts-link`</sub>
+  - Text: “https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]”
 
 ### [/req/geopackage-styling/mapboxgl-style](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/06-styling.adoc#L228): For including MapboxGL style sheets
 

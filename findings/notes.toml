@@ -61,6 +61,15 @@ quote = "Styling rules encode according to"
 summary = "“Styling rules encode according to the MapboxGL style sheets”: “encode” should be “encoded”."
 
 [[reading]]
+id = "editorial/mapbox-fonts-link"
+category = "editorial"
+document = "styling"
+requirement = "/req/geopackage-styling/fonts"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]"
+summary = "The link to the Mapbox Fonts API, `https://docs.mapbox.com/api/maps/font`, returns 404; `https://docs.mapbox.com/api/maps/fonts/` is the page (both checked 2026-12-02)."
+
+[[reading]]
 id = "editorial/differerent"
 category = "editorial"
 document = "styling"

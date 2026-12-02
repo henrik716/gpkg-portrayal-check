@@ -614,6 +614,24 @@
    "status": "open"
   },
   {
+   "id": "editorial/mapbox-fonts-link",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "The link to the Mapbox Fonts API, `https://docs.mapbox.com/api/maps/font`, returns 404; `https://docs.mapbox.com/api/maps/fonts/` is the page (both checked 2026-12-02).",
+   "requirement": "/req/geopackage-styling/fonts",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    187
+   ],
+   "evidence": [
+    "Text: “https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
    "id": "unstated/geodataclass-uri-form",
    "category": "unstated",
    "document": "styling",
