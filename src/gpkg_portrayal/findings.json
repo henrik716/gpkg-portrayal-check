@@ -1,0 +1,797 @@
+{
+ "branch": "main",
+ "commit": "2e39d18",
+ "findings": [
+  {
+   "id": "contradiction/resolvable-uri",
+   "category": "contradiction",
+   "document": "styling",
+   "summary": "/styles and /symbols call `uri` “a resolvable URI”, but the recommendations after them say style and symbol URIs SHOULD resolve only “where possible”, and give a `gpkgstyle::` / `gpkgsym::` form that doesn't resolve.",
+   "requirement": null,
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    17,
+    81
+   ],
+   "evidence": [
+    "Text: “`uri`, a resolvable URI”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "consistency/styling/autoincrement",
+   "category": "inconsistent",
+   "document": "styling",
+   "summary": "3 of the 6 example tables declare their primary key AUTOINCREMENT (so that ids are never reused); the others don't.",
+   "requirement": null,
+   "file": null,
+   "lines": [],
+   "evidence": [
+    "`gpkgext_styles`: `id INTEGER PRIMARY KEY`",
+    "`gpkgext_stylesheets`: `id INTEGER PRIMARY KEY`",
+    "`gpkgext_symbols`: `id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL`",
+    "`gpkgext_symbol_images`: `id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL`",
+    "`gpkgext_symbol_content`: `id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL`",
+    "`gpkgext_fonts`: `id INTEGER PRIMARY KEY`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "consistency/styling/uri",
+   "category": "inconsistent",
+   "document": "styling",
+   "summary": "The example SQL declares `uri` differently in different tables (NOT NULL or UNIQUE in some, not in others).",
+   "requirement": null,
+   "file": null,
+   "lines": [],
+   "evidence": [
+    "`gpkgext_styles`: `uri TEXT` (UNIQUE)",
+    "`gpkgext_symbols`: `uri TEXT`",
+    "`gpkgext_symbol_content`: `uri TEXT NOT NULL`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "inconsistent/requirement-classes",
+   "category": "inconsistent",
+   "document": "styling",
+   "summary": "The conformance clause says there is a single mandatory conformance class, broken down into requirement classes. The document defines neither: all requirements share the prefix `/req/geopackage-styling/`, and Annex A has no conformance class.",
+   "requirement": null,
+   "file": "spec/styling/sections/02-conformance.adoc",
+   "lines": [
+    4
+   ],
+   "evidence": [
+    "Text: “broken down into conceptual requirement classes”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "extension-declaration/styling",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No requirement says which rows `gpkg_extensions` needs for this extension, or gives the extension a name.",
+   "requirement": null,
+   "file": null,
+   "lines": [],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "missing/annex-a",
+   "category": "missing",
+   "document": "styling",
+   "summary": "Annex A has a heading and nothing else: its 180 lines of abstract tests are the RBT profile's (`/conf/rbt/*`), commented out. The conformance clause says conformance is checked with the tests in Annex A.",
+   "requirement": null,
+   "file": "spec/styling/sections/aa-ats.adoc",
+   "lines": [
+    13
+   ],
+   "evidence": [
+    "Text: “identifier:: https://fgs-dps.gs.mil/#rbt/conf”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "missing/encoding-clauses",
+   "category": "missing",
+   "document": "styling",
+   "summary": "The CartoSym-CSS, CartoSym-JSON and SLD/SE clauses have one sentence each and no requirements (#697 item 3).",
+   "requirement": null,
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    206
+   ],
+   "evidence": [
+    "Text: “=== CartoSym-CSS Style Encoding Requirements”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "missing/normative-reference-24-049",
+   "category": "missing",
+   "document": "styling",
+   "summary": "The normative references are GeoPackage 1.4.0 (12-128r19) and 2D TMS (17-083r4). Semantic Annotations (24-049), which /mapboxgl-style depends on, is not among them.",
+   "requirement": null,
+   "file": "spec/styling/sections/03-references.adoc",
+   "lines": [
+    9
+   ],
+   "evidence": [
+    "Text: “[[[OGC17-083r4,OGC 17-083r4]]]”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "description/styling/for-defining-symbols",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "3 requirements have the same description, “For defining symbols”.",
+   "requirement": null,
+   "file": null,
+   "lines": [],
+   "evidence": [
+    "`/req/geopackage-styling/symbols`",
+    "`/req/geopackage-styling/symbol-images`",
+    "`/req/geopackage-styling/symbol-content`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/contains-containing",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "“a … table contains containing the following columns”: one of “contains” and “containing” is left over from an edit (in /symbols and /symbol-images).",
+   "requirement": null,
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    77,
+    115
+   ],
+   "evidence": [
+    "Text: “table contains containing the following columns:”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/defines-of",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "“This extension defines of a single mandatory conformance class”: “of” is left over.",
+   "requirement": null,
+   "file": "spec/styling/sections/02-conformance.adoc",
+   "lines": [
+    4
+   ],
+   "evidence": [
+    "Text: “defines of a single”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/differerent",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "Typo: “differerent”.",
+   "requirement": null,
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    143
+   ],
+   "evidence": [
+    "Text: “differerent styles”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/following-column",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "“the following column:” is singular before a list of several columns (in /styles, /style-sheets, /symbol-content and /fonts).",
+   "requirement": null,
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    13,
+    50,
+    150,
+    183
+   ],
+   "evidence": [
+    "Text: “containing the following column:”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/mapboxgl-anchor",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "The Mapbox GL clause has the anchor `CartoSymJSONLStyleClause`, apparently copied from the CartoSym-JSON clause before it.",
+   "requirement": null,
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    220
+   ],
+   "evidence": [
+    "Text: “[[CartoSymJSONLStyleClause]]”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/sld-name",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "“Stylable Layer Descriptior” should be “Styled Layer Descriptor”, the name of OGC SLD.",
+   "requirement": null,
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    218
+   ],
+   "evidence": [
+    "Text: “Stylable Layer Descriptior”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "nullable/gpkgext_styles/uri",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The text doesn't call `gpkgext_styles.uri` optional, but the example SQL lets it be NULL: is it required?",
+   "requirement": "/req/geopackage-styling/styles",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    11
+   ],
+   "evidence": [
+    "Text: `uri`, a resolvable URI",
+    "SQL: `uri TEXT`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "unique/gpkgext_styles/uri",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The example SQL makes `gpkgext_styles.uri` unique; the requirement text doesn't say so.",
+   "requirement": "/req/geopackage-styling/styles",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    11
+   ],
+   "evidence": [
+    "SQL: `UNIQUE(uri)`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": {
+    "finding": "unique/gpkgext_styles/uri",
+    "comment": "/rec/geopackage-styling/styles-uris says style URIs SHOULD be unique when they can't resolve; the example SQL makes them unique always.",
+    "by": "Claude, reading the text"
+   },
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/styles",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/styles",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    11
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "nullable/gpkgext_stylesheets/style_id",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The text doesn't call `gpkgext_stylesheets.style_id` optional, but the example SQL lets it be NULL: is it required?",
+   "requirement": "/req/geopackage-styling/style-sheets",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    48
+   ],
+   "evidence": [
+    "Text: `style_id`, a foreign key to `gpkgext_styles`",
+    "SQL: `style_id INTEGER REFERENCES gpkgext_styles`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "unique/gpkgext_stylesheets/style_id+format",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The example SQL makes the combination of `style_id`, `format` unique in `gpkgext_stylesheets`; the requirement text doesn't say so.",
+   "requirement": "/req/geopackage-styling/style-sheets",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    48
+   ],
+   "evidence": [
+    "SQL: `UNIQUE(style_id, format)`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/style-sheets",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/style-sheets",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    48
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "missing/format-values",
+   "category": "missing",
+   "document": "styling",
+   "summary": "The values of `gpkgext_stylesheets.format` are only given as examples (`mbstyle`, `sld`). No value is defined for CartoSym-CSS or CartoSym-JSON, /mapboxgl-style doesn't say which value a Mapbox GL style sheet uses, and the text doesn't say whether `format` is a short name or a media type (as `gpkgext_symbol_content.format` is).",
+   "requirement": "/req/geopackage-styling/style-sheets",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    53
+   ],
+   "evidence": [
+    "Text: “(e.g., `mbstyle` or `sld`)”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "columns/gpkgext_symbols/title",
+   "category": "contradiction",
+   "document": "styling",
+   "summary": "`gpkgext_symbols.title` is in the example SQL, but the requirement text doesn't list it.",
+   "requirement": "/req/geopackage-styling/symbols",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    75
+   ],
+   "evidence": [
+    "SQL: `title TEXT NOT NULL`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "nullable/gpkgext_symbols/uri",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The text doesn't call `gpkgext_symbols.uri` optional, but the example SQL lets it be NULL: is it required?",
+   "requirement": "/req/geopackage-styling/symbols",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    75
+   ],
+   "evidence": [
+    "Text: `uri`, a resolvable URI",
+    "SQL: `uri TEXT`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/symbols",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/symbols",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    75
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/symbol-images",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/symbol-images",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    113
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "unique/gpkgext_symbol_content/uri",
+   "category": "contradiction",
+   "document": "styling",
+   "summary": "The text says `gpkgext_symbol_content.uri` is unique, but the example SQL has no UNIQUE constraint on it.",
+   "requirement": "/req/geopackage-styling/symbol-content",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    148
+   ],
+   "evidence": [
+    "Text: `uri`, a resolvable name to uniquely reference a specific content entry e.g., for use in Mapbox GL styles `sprite` property to reference a particular sprite sheet",
+    "SQL: `uri TEXT NOT NULL`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/symbol-content",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/symbol-content",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    148
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "nullable/gpkgext_fonts/font",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The text doesn't call `gpkgext_fonts.font` optional, but the example SQL lets it be NULL: is it required?",
+   "requirement": "/req/geopackage-styling/fonts",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    181
+   ],
+   "evidence": [
+    "Text: `font`, the TrueType or OpenType font as a BLOB,",
+    "SQL: `font BLOB`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": {
+    "finding": "nullable/gpkgext_fonts/font",
+    "status": "explained",
+    "comment": "Part 2 of /fonts requires at least one of `font` and `glyphs`, so either may be NULL. The example SQL could say so with CHECK (font IS NOT NULL OR glyphs IS NOT NULL).",
+    "by": "Claude, reading the text"
+   },
+   "status": "explained"
+  },
+  {
+   "id": "nullable/gpkgext_fonts/glyphs",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The text doesn't call `gpkgext_fonts.glyphs` optional, but the example SQL lets it be NULL: is it required?",
+   "requirement": "/req/geopackage-styling/fonts",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    181
+   ],
+   "evidence": [
+    "Text: `glyphs`, a BLOB consisting of a zipped protobuf ranges of signed distanced field glyphs (as returned by the https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]) with `{rangeLo-rangeHi}.pbf` filenames within the zip",
+    "SQL: `glyphs BLOB`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": {
+    "finding": "nullable/gpkgext_fonts/glyphs",
+    "status": "explained",
+    "comment": "As for `font`: part 2 of /fonts requires at least one of the two.",
+    "by": "Claude, reading the text"
+   },
+   "status": "explained"
+  },
+  {
+   "id": "nullable/gpkgext_fonts/name",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The text doesn't call `gpkgext_fonts.name` optional, but the example SQL lets it be NULL: is it required?",
+   "requirement": "/req/geopackage-styling/fonts",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    181
+   ],
+   "evidence": [
+    "Text: `name`, the name of the font",
+    "SQL: `name TEXT UNIQUE`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "unique/gpkgext_fonts/name",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "The example SQL makes `gpkgext_fonts.name` unique; the requirement text doesn't say so.",
+   "requirement": "/req/geopackage-styling/fonts",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    181
+   ],
+   "evidence": [
+    "SQL: `name TEXT UNIQUE`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/fonts",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/fonts",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    181
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/mapboxgl-style",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/mapboxgl-style",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    228
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "missing/style-to-layers",
+   "category": "missing",
+   "document": "styling",
+   "summary": "The only link described from a style to the data it portrays is the Mapbox GL source `url` set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so.",
+   "requirement": "/req/geopackage-styling/mapboxgl-style",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    231
+   ],
+   "evidence": [
+    "Text: “SHALL refer to a particular tileset by setting the `url` field”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "reference:/req/geopackage-styling/semantic-annotations",
+   "category": "missing",
+   "document": "styling",
+   "summary": "`/req/geopackage-styling/semantic-annotations` is referred to, but none of the documents read (24-050, 24-049) defines it.",
+   "requirement": "/req/geopackage-styling/mapboxgl-style",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    228
+   ],
+   "evidence": [
+    "Referred to by `/req/geopackage-styling/mapboxgl-style`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": {
+    "finding": "reference:/req/geopackage-styling/semantic-annotations",
+    "comment": "24-049 defines `/req/geopackage-semantic/semantic-annotations`: probably a slip in the prefix.",
+    "by": "Claude, reading 24-049"
+   },
+   "status": "open"
+  },
+  {
+   "id": "editorial/encode-according",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "“Styling rules encode according to the MapboxGL style sheets”: “encode” should be “encoded”.",
+   "requirement": "/req/geopackage-styling/mapboxgl-style",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    230
+   ],
+   "evidence": [
+    "Text: “Styling rules encode according to”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/engineering-report",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "A note refers to “the Future Work section of this Engineering Report”. This document is a Standard and has no Future Work section; the sentence is probably carried over from the RBT text the document was split from.",
+   "requirement": "/req/geopackage-styling/mapboxgl-style",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    240
+   ],
+   "evidence": [
+    "Text: “Future Work section of this Engineering Report”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "editorial/however-twice",
+   "category": "editorial",
+   "document": "styling",
+   "summary": "“However, it does not however limit” has “however” twice.",
+   "requirement": "/req/geopackage-styling/mapboxgl-style",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    235
+   ],
+   "evidence": [
+    "Text: “it does not however limit”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "extension-declaration/semantic-annotations",
+   "category": "missing",
+   "document": "semantic-annotations",
+   "summary": "No requirement says which rows `gpkg_extensions` needs for this extension, or gives the extension a name.",
+   "requirement": null,
+   "file": null,
+   "lines": [],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "nullable/gpkgext_semantic_annotations/uri",
+   "category": "unstated",
+   "document": "semantic-annotations",
+   "summary": "The text doesn't call `gpkgext_semantic_annotations.uri` optional, but the example SQL lets it be NULL: is it required?",
+   "requirement": "/req/geopackage-semantic/semantic-annotations",
+   "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+   "lines": [
+    21
+   ],
+   "evidence": [
+    "Text: `uri`, the resolvable URI for the semantic concept",
+    "SQL: `uri TEXT`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "reference:https://www.opengis.net/spec/geopackage-semantic/1.0/req/core",
+   "category": "missing",
+   "document": "semantic-annotations",
+   "summary": "`https://www.opengis.net/spec/geopackage-semantic/1.0/req/core` is referred to, but none of the documents read (24-050, 24-049) defines it.",
+   "requirement": "https://www.opengis.net/spec/geopackage-semantic/1.0/conf/core",
+   "file": "spec/semantic-annotations/sections/aa-ats.adoc",
+   "lines": [
+    11
+   ],
+   "evidence": [
+    "Referred to by `https://www.opengis.net/spec/geopackage-semantic/1.0/conf/core`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": {
+    "finding": "reference:https://www.opengis.net/spec/geopackage-semantic/1.0/req/core",
+    "comment": "24-049's requirements class is labelled `https://www.opengis.net/geopackage-semantic/req` (with `label::`, not `identifier::`), so the conformance class's target doesn't match it.",
+    "by": "Claude, reading 24-049"
+   },
+   "status": "open"
+  },
+  {
+   "id": "reference:/req/geopackage-semantic/extensions",
+   "category": "missing",
+   "document": "semantic-annotations",
+   "summary": "`/req/geopackage-semantic/extensions` is referred to, but none of the documents read (24-050, 24-049) defines it.",
+   "requirement": "/conf/geopackage-semantic/extensions",
+   "file": "spec/semantic-annotations/sections/aa-ats.adoc",
+   "lines": [
+    25
+   ],
+   "evidence": [
+    "Referred to by `/conf/geopackage-semantic/extensions`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  }
+ ],
+ "stale_notes": []
+}

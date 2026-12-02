@@ -17,6 +17,7 @@ GeoPackage, is left to the checks that read it.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import re
 import sqlite3
@@ -307,7 +308,8 @@ def git_state(repo: Path, specs: list[str]) -> dict:
         remote = run("branch", "-r", "--points-at", "HEAD", "--format=%(refname:short)").split()
         branch = next((r for r in remote if r.endswith("/main")), remote[0] if remote else "detached")
     dirty = bool(run("status", "--porcelain", "--", *(f"spec/{name}" for name in specs)))
-    return {"branch": branch, "commit": run("rev-parse", "--short", "HEAD"), "uncommitted_changes": dirty}
+    return {"branch": branch, "commit": run("rev-parse", "--short", "HEAD"), "commit_sha": run("rev-parse", "HEAD"),
+            "uncommitted_changes": dirty}
 
 
 def main(argv: list[str]) -> int:
@@ -319,7 +321,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--out", type=Path, default=OUT, help="where to write the snapshot")
     args = parser.parse_args(argv)
     specs = args.specs or DEFAULT_SPECS
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):  # the Windows console is not UTF-8 by default
+        sys.stdout.reconfigure(encoding="utf-8")
 
     snapshot = {**git_state(args.repo, specs), **extract(args.repo, specs)}
     args.out.write_text(json.dumps(snapshot, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

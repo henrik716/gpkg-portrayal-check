@@ -1,0 +1,182 @@
+# Findings from reading the text, and notes on findings (automatic or from reading).
+#
+# [[reading]]: a finding the checks can't make.
+#   id        stable name, used by notes and by the report
+#   category  contradiction | inconsistent | unstated | missing | editorial
+#   document  folder under spec/ (styling, semantic-annotations)
+#   requirement  optional: the identifier it is about
+#   file      path in opengeospatial/geopackage
+#   quote     text that occurs on one line of that file; every run looks it up, so the line numbers stay
+#             right, and a quote that is gone shows that the text changed
+#   summary   what the finding is
+#
+# [[note]]: about any finding, by id.
+#   finding   the finding's id (as in reports/findings.md)
+#   status    open (the default) | intended | explained; intended and explained move it to "Set aside"
+#   comment   what was said
+#   by        who said it ("answered by Jérôme" is written by = "Jérôme St-Louis")
+#   where     optional: where it was said (an issue comment, a meeting)
+
+# --- From reading 24-050 (Claude, 2026-12-02) ---
+
+[[reading]]
+id = "editorial/contains-containing"
+category = "editorial"
+document = "styling"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "table contains containing the following columns:"
+summary = "“a … table contains containing the following columns”: one of “contains” and “containing” is left over from an edit (in /symbols and /symbol-images)."
+
+[[reading]]
+id = "editorial/following-column"
+category = "editorial"
+document = "styling"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "containing the following column:"
+summary = "“the following column:” is singular before a list of several columns (in /styles, /style-sheets, /symbol-content and /fonts)."
+
+[[reading]]
+id = "editorial/sld-name"
+category = "editorial"
+document = "styling"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "Stylable Layer Descriptior"
+summary = "“Stylable Layer Descriptior” should be “Styled Layer Descriptor”, the name of OGC SLD."
+
+[[reading]]
+id = "editorial/mapboxgl-anchor"
+category = "editorial"
+document = "styling"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "[[CartoSymJSONLStyleClause]]"
+summary = "The Mapbox GL clause has the anchor `CartoSymJSONLStyleClause`, apparently copied from the CartoSym-JSON clause before it."
+
+[[reading]]
+id = "editorial/encode-according"
+category = "editorial"
+document = "styling"
+requirement = "/req/geopackage-styling/mapboxgl-style"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "Styling rules encode according to"
+summary = "“Styling rules encode according to the MapboxGL style sheets”: “encode” should be “encoded”."
+
+[[reading]]
+id = "editorial/differerent"
+category = "editorial"
+document = "styling"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "differerent styles"
+summary = "Typo: “differerent”."
+
+[[reading]]
+id = "editorial/however-twice"
+category = "editorial"
+document = "styling"
+requirement = "/req/geopackage-styling/mapboxgl-style"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "it does not however limit"
+summary = "“However, it does not however limit” has “however” twice."
+
+[[reading]]
+id = "editorial/engineering-report"
+category = "editorial"
+document = "styling"
+requirement = "/req/geopackage-styling/mapboxgl-style"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "Future Work section of this Engineering Report"
+summary = "A note refers to “the Future Work section of this Engineering Report”. This document is a Standard and has no Future Work section; the sentence is probably carried over from the RBT text the document was split from."
+
+[[reading]]
+id = "editorial/defines-of"
+category = "editorial"
+document = "styling"
+file = "spec/styling/sections/02-conformance.adoc"
+quote = "defines of a single"
+summary = "“This extension defines of a single mandatory conformance class”: “of” is left over."
+
+[[reading]]
+id = "inconsistent/requirement-classes"
+category = "inconsistent"
+document = "styling"
+file = "spec/styling/sections/02-conformance.adoc"
+quote = "broken down into conceptual requirement classes"
+summary = "The conformance clause says there is a single mandatory conformance class, broken down into requirement classes. The document defines neither: all requirements share the prefix `/req/geopackage-styling/`, and Annex A has no conformance class."
+
+[[reading]]
+id = "missing/annex-a"
+category = "missing"
+document = "styling"
+file = "spec/styling/sections/aa-ats.adoc"
+quote = "identifier:: https://fgs-dps.gs.mil/#rbt/conf"
+summary = "Annex A has a heading and nothing else: its 180 lines of abstract tests are the RBT profile's (`/conf/rbt/*`), commented out. The conformance clause says conformance is checked with the tests in Annex A."
+
+[[reading]]
+id = "missing/format-values"
+category = "missing"
+document = "styling"
+requirement = "/req/geopackage-styling/style-sheets"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "(e.g., `mbstyle` or `sld`)"
+summary = "The values of `gpkgext_stylesheets.format` are only given as examples (`mbstyle`, `sld`). No value is defined for CartoSym-CSS or CartoSym-JSON, /mapboxgl-style doesn't say which value a Mapbox GL style sheet uses, and the text doesn't say whether `format` is a short name or a media type (as `gpkgext_symbol_content.format` is)."
+
+[[reading]]
+id = "missing/style-to-layers"
+category = "missing"
+document = "styling"
+requirement = "/req/geopackage-styling/mapboxgl-style"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "SHALL refer to a particular tileset by setting the `url` field"
+summary = "The only link described from a style to the data it portrays is the Mapbox GL source `url` set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so."
+
+[[reading]]
+id = "missing/encoding-clauses"
+category = "missing"
+document = "styling"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "=== CartoSym-CSS Style Encoding Requirements"
+summary = "The CartoSym-CSS, CartoSym-JSON and SLD/SE clauses have one sentence each and no requirements (#697 item 3)."
+
+[[reading]]
+id = "contradiction/resolvable-uri"
+category = "contradiction"
+document = "styling"
+file = "spec/styling/sections/06-styling.adoc"
+quote = "`uri`, a resolvable URI"
+summary = "/styles and /symbols call `uri` “a resolvable URI”, but the recommendations after them say style and symbol URIs SHOULD resolve only “where possible”, and give a `gpkgstyle::` / `gpkgsym::` form that doesn't resolve."
+
+[[reading]]
+id = "missing/normative-reference-24-049"
+category = "missing"
+document = "styling"
+file = "spec/styling/sections/03-references.adoc"
+quote = "[[[OGC17-083r4,OGC 17-083r4]]]"
+summary = "The normative references are GeoPackage 1.4.0 (12-128r19) and 2D TMS (17-083r4). Semantic Annotations (24-049), which /mapboxgl-style depends on, is not among them."
+
+# --- Notes on automatic findings ---
+
+[[note]]
+finding = "reference:/req/geopackage-styling/semantic-annotations"
+comment = "24-049 defines `/req/geopackage-semantic/semantic-annotations`: probably a slip in the prefix."
+by = "Claude, reading 24-049"
+
+[[note]]
+finding = "reference:https://www.opengis.net/spec/geopackage-semantic/1.0/req/core"
+comment = "24-049's requirements class is labelled `https://www.opengis.net/geopackage-semantic/req` (with `label::`, not `identifier::`), so the conformance class's target doesn't match it."
+by = "Claude, reading 24-049"
+
+[[note]]
+finding = "unique/gpkgext_styles/uri"
+comment = "/rec/geopackage-styling/styles-uris says style URIs SHOULD be unique when they can't resolve; the example SQL makes them unique always."
+by = "Claude, reading the text"
+
+[[note]]
+finding = "nullable/gpkgext_fonts/font"
+status = "explained"
+comment = "Part 2 of /fonts requires at least one of `font` and `glyphs`, so either may be NULL. The example SQL could say so with CHECK (font IS NOT NULL OR glyphs IS NOT NULL)."
+by = "Claude, reading the text"
+
+[[note]]
+finding = "nullable/gpkgext_fonts/glyphs"
+status = "explained"
+comment = "As for `font`: part 2 of /fonts requires at least one of the two."
+by = "Claude, reading the text"
