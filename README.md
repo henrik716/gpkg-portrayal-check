@@ -25,6 +25,7 @@ The results are published at https://henrik716.github.io/gpkg-portrayal-check/: 
 | [`reports/24-010-examples.md`](reports/24-010-examples.md) | The report on the 24-010 examples (generated). |
 | `src/gpkg_portrayal/spec_examples.py` | Writes the informative annex "Implementation examples" (`sections/ab-implementations.adoc`) of 24-050 and 24-049 in the clone of the specification, from the same transcription: one table per database table, under the anchors the documents refer to, with each BLOB described by what the figure shows. |
 | `src/gpkg_portrayal/pages.py` | Writes the pages in `docs/`, which GitHub Pages serves: `index.html` (every requirement and how it is checked) and `examples.html` (the 24-010 examples). They are built from the snapshot, the findings, and the validator's results on the base GeoPackage, every case and the example, and hold no build date. |
+| `src/gpkg_portrayal/visuals.py` | The figures on the pages, as inline SVG and HTML: the tables of the two documents and their references, every requirement at a glance, the findings by category, the 24-010 results by outcome, what the example's semantic annotations tie together, and where its symbols sit in the sprite sheet. |
 | `tests/` | Tests for the tools, run on small fixture documents rather than the live specification. |
 
 ## Use

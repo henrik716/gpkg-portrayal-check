@@ -17,14 +17,16 @@ import html
 import io
 import json
 import re
+import sqlite3
 import sys
 import tempfile
 from collections import Counter
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
-from gpkg_portrayal import build
-from gpkg_portrayal.examples import Grouped, counts, group, load_example
+from gpkg_portrayal import build, visuals
+from gpkg_portrayal.examples import Grouped, group, load_example
 from gpkg_portrayal.findings import JSON_OUT as FINDINGS_JSON
 from gpkg_portrayal.spec_model import load_snapshot
 from gpkg_portrayal.validate import Result, validate
@@ -158,6 +160,24 @@ class Data:
     cases: list[CaseResult]
     meta: dict
     example: list[Grouped]
+    rows: dict[str, list[tuple]]  # rows of the example GeoPackage, for the figures
+
+
+EXAMPLE_QUERIES = {
+    "styles": "SELECT id, style FROM gpkgext_styles ORDER BY id",
+    "sa": "SELECT id, title, uri FROM gpkgext_semantic_annotations ORDER BY id",
+    "sa_reference": "SELECT table_name, key_column_name, key_value, sa_id FROM gpkgext_sa_reference ORDER BY rowid",
+    "contents": "SELECT rowid, table_name, identifier FROM gpkg_contents ORDER BY rowid",
+    "symbols": "SELECT id, symbol FROM gpkgext_symbols ORDER BY id",
+    "symbol_images": ("SELECT id, symbol_id, content_id, width, height, offset_x, offset_y FROM gpkgext_symbol_images "
+                      "ORDER BY id"),
+    "symbol_content": "SELECT id, uri FROM gpkgext_symbol_content ORDER BY id",
+}
+
+
+def example_rows(gpkg: Path) -> dict[str, list[tuple]]:
+    with closing(sqlite3.connect(gpkg)) as conn:
+        return {name: [tuple(r) for r in conn.execute(sql)] for name, sql in EXAMPLE_QUERIES.items()}
 
 
 def gather(snapshot: dict | None = None) -> Data:
@@ -174,9 +194,10 @@ def gather(snapshot: dict | None = None) -> Data:
             case = build.read_case(path)
             gpkg = build.build_case(case, work / f"{path.parent.name}-{path.stem}.gpkg", snapshot)
             cases.append(CaseResult(path.relative_to(build.ROOT).as_posix(), case.breaks, validate(gpkg, snapshot)))
-        example, _ = group(validate(build.build_example(folder, work / "example.gpkg", snapshot), snapshot),
-                           meta["result"])
-    return Data(snapshot, findings, base, cases, meta, example)
+        gpkg = build.build_example(folder, work / "example.gpkg", snapshot)
+        example, _ = group(validate(gpkg, snapshot), meta["result"])
+        rows = example_rows(gpkg)
+    return Data(snapshot, findings, base, cases, meta, example, rows)
 
 
 # --- text ---
@@ -261,7 +282,7 @@ def page(active: str, title: str, description: str, body: str, jump: list[tuple[
         '<!doctype html><html lang="en"><head><meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{esc(title)}</title>\n<meta name=\"description\" content=\"{esc(description)}\">\n"
-        f"<style>{CSS}</style></head><body>\n"
+        f"<style>{CSS}{visuals.CSS}</style></head><body>\n"
         '<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html">GeoPackage Portrayal draft check</a>'
         f'<nav aria-label="Pages">{links}</nav><div class="tools">{select}'
         '<button class="theme" type="button" aria-label="Switch between light and dark">◐ Auto</button></div></div></header>\n'
@@ -322,7 +343,8 @@ def checks_cell(data: Data, ident: str) -> str:
 def finding_item(f: dict) -> str:
     note = f.get("note") or {}
     aside = f["status"] in SET_ASIDE
-    text = (f'<div class="item{" aside" if aside else ""}"><span class="badge">{esc(f["category"])}</span>'
+    text = (f'<div class="item{" aside" if aside else ""}"><span class="badge">'
+            f'{visuals.swatch("cat-" + f["category"])}{esc(f["category"])}</span>'
             f'{md(f["summary"])} <span class="fid">{esc(f["id"])}</span>')
     if note:
         status = f"Set aside, {f['status']}: " if aside else ""
@@ -360,6 +382,41 @@ def shows_cell(data: Data, ident: str) -> tuple[str, int, bool]:
     return "".join(out), open_, differs
 
 
+def glance_rows(data: Data, reqs: dict) -> list[dict]:
+    rows = []
+    for ident in reqs:
+        checks = {(r.part, r.check) for r in data.base if r.requirement == ident}
+        cases = {c.path for c in data.cases for r in c.results if r.requirement == ident and r.outcome == "differs"}
+        findings = [(f["category"], f["id"], f["summary"]) for f in data.findings
+                    if f.get("requirement") == ident and f["status"] not in SET_ASIDE]
+        results = [(g.result.outcome, f"{g.result.check}" + (f" (part {g.result.part})" if g.result.part else ""),
+                    bool(g.rests_on)) for g in data.example if g.result.requirement == ident]
+        rows.append({"ident": ident, "slug": slug(ident), "checks": len(checks), "cases": len(cases),
+                     "findings": findings, "results": results})
+    return rows
+
+
+def overview(data: Data, reqs: dict, open_findings: list[dict]) -> list[str]:
+    """The two cards at the top: what the documents store, and every requirement at a glance."""
+    diagram, columns_note = visuals.table_diagram(
+        data.snapshot, Counter(f.get("requirement") for f in open_findings), slug)
+    return [
+        ('<section class="card" id="tables"><h2>What the two documents store</h2>'
+         '<p class="note">The tables of 24-050 and the two of 24-049 it relies on. Solid arrows are the columns the '
+         "text calls foreign keys; dashed ones are references by value: a row of any table, named by "
+         "<code>table_name</code> and <code>key_value</code>, and a style sheet source whose <code>url</code> is a "
+         "GeoDataClass. Click a table for its requirement.</p>"
+         f'{diagram}<p class="note">{columns_note} PK: primary key; FK: foreign key.</p></section>'),
+        ('<section class="card" id="glance"><h2>At a glance</h2>'
+         f'<p class="note">The {len(open_findings)} open findings by category:</p>'
+         + visuals.category_bar(Counter(f["category"] for f in open_findings))
+         + '<p class="note">Below, one line per requirement: how many checks the validator has for it, how many '
+         "test cases break it, its open findings (one block each, by category) and its results in the 24-010 "
+         "examples (one dot each, by outcome). Hover over a block or a dot for what it is.</p>"
+         + visuals.outcome_legend() + visuals.glance_table(glance_rows(data, reqs)) + "</section>"),
+    ]
+
+
 def requirements_page(data: Data) -> str:
     snap = data.snapshot
     reqs = {i: r for i, r in snap["requirements"].items() if r["kind"] in SHOWN_KINDS}
@@ -382,6 +439,7 @@ def requirements_page(data: Data) -> str:
         f"({sum(f['status'] in SET_ASIDE for f in data.findings)} set aside) · "
         f'<a href="{REPO}">source and data</a> · <a href="{REPO}/blob/main/reports/findings.md">findings report</a>'
         "</p>"),
+        *overview(data, reqs, open_findings),
         ('<section class="card notyet"><h2>Not built yet</h2><ul>'
         "<li>Reference GeoPackages on real data, with one style in all four style sheet formats (CartoSym-CSS, "
         "CartoSym-JSON, SLD/SE, Mapbox GL), read back out of the file and rendered (#697 item 3).</li>"
@@ -450,6 +508,10 @@ def result_table(groups: list[Grouped], questions: dict[str, int], with_stand_in
     return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
 
 
+def outcomes(groups: list[Grouped]) -> Counter:
+    return Counter(g.result.outcome for g in groups)
+
+
 def examples_page(data: Data) -> str:
     meta, snap = data.meta, data.snapshot
     folder = f"{REPO}/tree/main/examples/{EXAMPLE}"
@@ -473,6 +535,7 @@ def examples_page(data: Data) -> str:
     mapping = "".join(f"<tr><td><code>{esc(m['rbt'])}</code></td><td>"
                       + (f"<code>{esc(m['here'])}</code>" if m["here"] else f'<span class="none">{esc(m.get("about", ""))}</span>')
                       + "</td></tr>" for m in meta.get("mapping", []))
+    sprite_figure, sprite_table, sprite_sheets = visuals.sprite_layout(data.rows)
     includes = "".join(f'<section class="card"><h2>{esc(title)}</h2>'
                        f"{md_blocks((build.EXAMPLES / EXAMPLE / name).read_text(encoding='utf-8'))}</section>"
                        for title, name in meta.get("include", []))
@@ -489,8 +552,15 @@ which case the <a href="#questions">questions for Compusult</a> would settle it.
 <a href="{SPEC}/tree/{snap['commit_sha']}">{esc(snap['commit'])}</a>. This checks a GeoPackage against a draft; it is
 not a conformance test. The same content is in <a href="{REPO}/blob/main/reports/24-010-examples.md">the report</a>.</p>
 <section class="card"><h2>In short</h2><ul>{''.join(f'<li>{md(h)}</li>' for h in meta.get('highlights', []))}</ul>
-<p class="note">Evidence from the figures: {len(evidence)} results ({counts(evidence)}). Resting on a stand-in:
-{len(resting)} ({counts(resting)}).</p></section>
+<h3>The results</h3>{visuals.outcome_bars([("Evidence from the figures", outcomes(evidence)),
+                                            ("Resting on a stand-in", outcomes(resting))])}</section>
+<section class="card" id="associations"><h2>What the semantic annotations tie together</h2><p class="note">In
+<code>gpkgext_sa_reference</code> (Figure B.23), each row ties a row of some table to a GeoDataClass. This is what
+the rows the figure shows tie together; B.23 is an excerpt, so there may be more. Hover over a box to follow its
+lines.</p>{visuals.sa_network(data.rows)}<p class="note">Styles drawn faint have no rows in the excerpt.</p></section>
+<section class="card" id="sprites"><h2>Where the symbols sit in their sprite sheet</h2><p class="note">
+<code>gpkgext_symbol_images</code> (Figure B.19) gives each symbol a rectangle in a sprite sheet: an offset and a
+size, drawn here to scale. {sprite_sheets} Hover over a rectangle for its symbol.</p><div class="sprite-wrap">{sprite_figure}{sprite_table}</div></section>
 <section class="card" id="evidence"><h2>Evidence from the figures</h2>{result_table(evidence, questions, False)}</section>
 <section class="card" id="resting"><h2>Resting on a stand-in</h2>{result_table(resting, questions, True)}</section>
 <section class="card" id="questions"><h2>Questions for Compusult</h2><ol>{''.join(question_items)}</ol></section>
@@ -504,7 +574,7 @@ belong to the RBT profile or to vector tiles, which 24-050 doesn't cover.</p><di
 {includes}"""
     return page("examples.html", f"{meta['title']}, checked against 24-050",
                 "The tables of an RBT GeoPackage from the 2024 code sprint (OGC 24-010), transcribed and checked "
-                "against OGC 24-050 and 24-049.", body)
+                "against OGC 24-050 and 24-049.", body, scripts=visuals.NETWORK_SCRIPT)
 
 
 # --- writing ---
