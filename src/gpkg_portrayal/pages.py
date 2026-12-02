@@ -168,10 +168,6 @@ EXAMPLE_QUERIES = {
     "sa": "SELECT id, title, uri FROM gpkgext_semantic_annotations ORDER BY id",
     "sa_reference": "SELECT table_name, key_column_name, key_value, sa_id FROM gpkgext_sa_reference ORDER BY rowid",
     "contents": "SELECT rowid, table_name, identifier FROM gpkg_contents ORDER BY rowid",
-    "symbols": "SELECT id, symbol FROM gpkgext_symbols ORDER BY id",
-    "symbol_images": ("SELECT id, symbol_id, content_id, width, height, offset_x, offset_y FROM gpkgext_symbol_images "
-                      "ORDER BY id"),
-    "symbol_content": "SELECT id, uri FROM gpkgext_symbol_content ORDER BY id",
 }
 
 
@@ -538,7 +534,6 @@ def examples_page(data: Data) -> str:
     mapping = "".join(f"<tr><td><code>{esc(m['rbt'])}</code></td><td>"
                       + (f"<code>{esc(m['here'])}</code>" if m["here"] else f'<span class="none">{esc(m.get("about", ""))}</span>')
                       + "</td></tr>" for m in meta.get("mapping", []))
-    sprite_figure, sprite_table, sprite_sheets = visuals.sprite_layout(data.rows)
     includes = "".join(f'<section class="card"><h2>{esc(title)}</h2>'
                        f"{md_blocks((build.EXAMPLES / EXAMPLE / name).read_text(encoding='utf-8'))}</section>"
                        for title, name in meta.get("include", []))
@@ -561,9 +556,6 @@ not a conformance test. The same content is in <a href="{REPO}/blob/main/reports
 <code>gpkgext_sa_reference</code> (Figure B.23), each row ties a row of some table to a GeoDataClass. This is what
 the rows the figure shows tie together; B.23 is an excerpt, so there may be more. Hover over a box to follow its
 lines.</p>{visuals.sa_network(data.rows)}<p class="note">Styles drawn faint have no rows in the excerpt.</p></section>
-<section class="card" id="sprites"><h2>Where the symbols sit in their sprite sheet</h2><p class="note">
-<code>gpkgext_symbol_images</code> (Figure B.19) gives each symbol a rectangle in a sprite sheet: an offset and a
-size, drawn here to scale. {sprite_sheets} Hover over a rectangle for its symbol.</p><div class="sprite-wrap">{sprite_figure}{sprite_table}</div></section>
 <section class="card" id="evidence"><h2>Evidence from the figures</h2>{result_table(evidence, questions, False)}</section>
 <section class="card" id="resting"><h2>Resting on a stand-in</h2>{result_table(resting, questions, True)}</section>
 <section class="card" id="questions"><h2>Questions for Compusult</h2><ol>{''.join(question_items)}</ol></section>

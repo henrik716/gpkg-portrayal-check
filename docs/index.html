@@ -64,9 +64,9 @@ ul.parts { margin: 4px 0 8px; padding-left: 18px; } ul.parts ul { padding-left: 
   background: var(--card); color: var(--fg); }
 .topbar .theme { cursor: pointer; white-space: nowrap; } .topbar .jump { max-width: 320px; }
 @media (max-width: 640px) { .topbar .tools { margin-left: 0; } .topbar .jump { max-width: 100%; } }
-:root { --cat-contradiction:#257de0; --cat-inconsistent:#00b894; --cat-unstated:#6a4ce2; --cat-missing:#ee7fac; --cat-editorial:#008a17; --o-holds:#8a8f98; --o-differs:#dc3c3d; --o-unspecified:#fbb315; --o-not-checked:#c9ccd1; --o-not-applicable:#e3e5e8; --series:#257de0; }
-:root[data-theme="dark"] { --cat-contradiction:#338ced; --cat-inconsistent:#00a888; --cat-unstated:#9887ef; --cat-missing:#e24d8b; --cat-editorial:#0aac23; --o-holds:#8a8f98; --o-differs:#dc3c3d; --o-unspecified:#fbb315; --o-not-checked:#4a4f58; --o-not-applicable:#3a3f47; --series:#338ced; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cat-contradiction:#338ced; --cat-inconsistent:#00a888; --cat-unstated:#9887ef; --cat-missing:#e24d8b; --cat-editorial:#0aac23; --o-holds:#8a8f98; --o-differs:#dc3c3d; --o-unspecified:#fbb315; --o-not-checked:#4a4f58; --o-not-applicable:#3a3f47; --series:#338ced; } }
+:root { --cat-contradiction:#257de0; --cat-inconsistent:#00b894; --cat-unstated:#6a4ce2; --cat-missing:#ee7fac; --cat-editorial:#008a17; --o-holds:#8a8f98; --o-differs:#dc3c3d; --o-unspecified:#fbb315; --o-not-checked:#c9ccd1; --o-not-applicable:#e3e5e8; }
+:root[data-theme="dark"] { --cat-contradiction:#338ced; --cat-inconsistent:#00a888; --cat-unstated:#9887ef; --cat-missing:#e24d8b; --cat-editorial:#0aac23; --o-holds:#8a8f98; --o-differs:#dc3c3d; --o-unspecified:#fbb315; --o-not-checked:#4a4f58; --o-not-applicable:#3a3f47; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cat-contradiction:#338ced; --cat-inconsistent:#00a888; --cat-unstated:#9887ef; --cat-missing:#e24d8b; --cat-editorial:#0aac23; --o-holds:#8a8f98; --o-differs:#dc3c3d; --o-unspecified:#fbb315; --o-not-checked:#4a4f58; --o-not-applicable:#3a3f47; } }
 .sw { display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:5px; }
 .dot { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:-1px; }
 .dot.stand-in { background:transparent !important; border:2px solid; }
@@ -83,10 +83,7 @@ ul.parts { margin: 4px 0 8px; padding-left: 18px; } ul.parts ul { padding-left: 
 .glance { min-width:820px; } .glance td, .glance th { font-size:13px; } .glance td.num { font-variant-numeric:tabular-nums; text-align:right; width:64px; }
 .glance th.num { text-align:right; }
 .figure { overflow-x:auto; } .figure svg { display:block; width:100%; height:auto; }
-.figure.wide svg { min-width:900px; } .figure.mid svg { min-width:640px; }
-.sprite-wrap { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
-.sprite-wrap .figure { flex: 1 1 560px; } .sprite-wrap table { width:auto; flex: 0 1 380px; }
-.sprite-wrap td { white-space:nowrap; }
+.figure.wide svg { min-width:900px; }
 svg a { text-decoration:none; }
 svg text { fill:var(--fg); font-family:"IBM Plex Sans", system-ui, sans-serif; font-size:12px; }
 svg .mono { font-family:"IBM Plex Mono", ui-monospace, Consolas, monospace; }
@@ -102,8 +99,6 @@ svg .link { stroke:var(--muted); stroke-width:1.5; fill:none; opacity:.5; }
 svg .link.on { stroke:var(--accent); opacity:1; stroke-width:2.5; }
 svg .node.idle { opacity:.5; }
 svg .node.on .box { stroke:var(--accent); }
-svg .sprite { fill:var(--series); }
-svg .extent { fill:none; stroke:var(--muted); stroke-dasharray:4 3; }
 </style></head><body>
 <header class="topbar"><div class="topbar-in"><a class="brand" href="index.html">GeoPackage Portrayal draft check</a><nav aria-label="Pages"><a href="index.html" class="active" aria-current="page">Requirements</a><a href="examples.html">24-010 examples</a></nav><div class="tools"><select class="jump" aria-label="Jump to a requirement"><option value="">Jump to…</option><option value="req-geopackage-styling-styles">/req/geopackage-styling/styles</option><option value="rec-geopackage-styling-styles-uris">/rec/geopackage-styling/styles-uris</option><option value="req-geopackage-styling-style-sheets">/req/geopackage-styling/style-sheets</option><option value="req-geopackage-styling-symbols">/req/geopackage-styling/symbols</option><option value="rec-geopackage-styling-symbol-uris">/rec/geopackage-styling/symbol-uris</option><option value="req-geopackage-styling-symbol-images">/req/geopackage-styling/symbol-images</option><option value="req-geopackage-styling-symbol-content">/req/geopackage-styling/symbol-content</option><option value="req-geopackage-styling-fonts">/req/geopackage-styling/fonts</option><option value="req-geopackage-styling-mapboxgl-style">/req/geopackage-styling/mapboxgl-style</option><option value="req-geopackage-semantic-semantic-annotations">/req/geopackage-semantic/semantic-annotations</option><option value="req-geopackage-semantic-sa-reference">/req/geopackage-semantic/sa-reference</option></select><button class="theme" type="button" aria-label="Switch between light and dark">◐ Auto</button></div></div></header>
 <script>

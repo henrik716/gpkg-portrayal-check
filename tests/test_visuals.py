@@ -77,11 +77,3 @@ def test_sa_network(data):
     assert "gpkg_contents: imagery" in svg
     linked = {r[2] for r in style_rows}
     assert svg.count('class="node idle"') == len({s for s, _ in data.rows["styles"]} - linked)
-
-
-def test_sprite_layout(data):
-    svg, table, sheets = visuals.sprite_layout(data.rows)
-    assert svg.count('<rect class="sprite"') == len(data.rows["symbol_images"]) == 9
-    assert "9: circle-dot-8, 8 × 8 px at (512, 309)" in svg
-    assert sheets.startswith("All 9 are in one sheet: content_id 1,")
-    assert table.count("<tr>") == 10

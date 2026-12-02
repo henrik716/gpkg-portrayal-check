@@ -22,13 +22,13 @@ LIGHT = {
     "cat-contradiction": "#257de0", "cat-inconsistent": "#00b894", "cat-unstated": "#6a4ce2",
     "cat-missing": "#ee7fac", "cat-editorial": "#008a17",
     "o-holds": "#8a8f98", "o-differs": "#dc3c3d", "o-unspecified": "#fbb315",
-    "o-not-checked": "#c9ccd1", "o-not-applicable": "#e3e5e8", "series": "#257de0",
+    "o-not-checked": "#c9ccd1", "o-not-applicable": "#e3e5e8",
 }
 DARK = {
     "cat-contradiction": "#338ced", "cat-inconsistent": "#00a888", "cat-unstated": "#9887ef",
     "cat-missing": "#e24d8b", "cat-editorial": "#0aac23",
     "o-holds": "#8a8f98", "o-differs": "#dc3c3d", "o-unspecified": "#fbb315",
-    "o-not-checked": "#4a4f58", "o-not-applicable": "#3a3f47", "series": "#338ced",
+    "o-not-checked": "#4a4f58", "o-not-applicable": "#3a3f47",
 }
 
 
@@ -55,10 +55,7 @@ CSS = f""":root {{ {_vars(LIGHT)} }}
 .glance {{ min-width:820px; }} .glance td, .glance th {{ font-size:13px; }} .glance td.num {{ font-variant-numeric:tabular-nums; text-align:right; width:64px; }}
 .glance th.num {{ text-align:right; }}
 .figure {{ overflow-x:auto; }} .figure svg {{ display:block; width:100%; height:auto; }}
-.figure.wide svg {{ min-width:900px; }} .figure.mid svg {{ min-width:640px; }}
-.sprite-wrap {{ display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }}
-.sprite-wrap .figure {{ flex: 1 1 560px; }} .sprite-wrap table {{ width:auto; flex: 0 1 380px; }}
-.sprite-wrap td {{ white-space:nowrap; }}
+.figure.wide svg {{ min-width:900px; }}
 svg a {{ text-decoration:none; }}
 svg text {{ fill:var(--fg); font-family:"IBM Plex Sans", system-ui, sans-serif; font-size:12px; }}
 svg .mono {{ font-family:"IBM Plex Mono", ui-monospace, Consolas, monospace; }}
@@ -74,8 +71,6 @@ svg .link {{ stroke:var(--muted); stroke-width:1.5; fill:none; opacity:.5; }}
 svg .link.on {{ stroke:var(--accent); opacity:1; stroke-width:2.5; }}
 svg .node.idle {{ opacity:.5; }}
 svg .node.on .box {{ stroke:var(--accent); }}
-svg .sprite {{ fill:var(--series); }}
-svg .extent {{ fill:none; stroke:var(--muted); stroke-dasharray:4 3; }}
 """
 
 NETWORK_SCRIPT = """<script>
@@ -352,43 +347,3 @@ def sa_network(rows: dict[str, list[tuple]]) -> str:
         out.append(node(key, dx, data_y[key], dw, label, label))
     out.append("</svg>")
     return f'<div class="figure wide">{"".join(out)}</div>'
-
-
-def sprite_layout(rows: dict[str, list[tuple]]) -> tuple[str, str, str]:
-    """Where the symbol images sit, from their offsets and sizes; a table of them; and which sheets they use."""
-    images = rows["symbol_images"]
-    names = dict(rows["symbols"])
-    content_uri = dict(rows["symbol_content"])
-    s = 1.4
-    max_x = max(ox + w for _, _, _, w, _, ox, _ in images)
-    max_y = max(oy + h for _, _, _, _, h, _, oy in images)
-    margin_top, margin = 30, 12
-    out = [(f'<svg viewBox="0 0 {max_x * s + 2 * margin} {max_y * s + margin_top + 40}" role="img" '
-           'aria-label="Where the symbol images sit, from their offsets and sizes">'),
-           f'<rect class="extent" x="{margin}" y="{margin_top}" width="{max_x * s}" height="{max_y * s}"/>',
-           (f'<text x="{margin}" y="{margin_top + max_y * s + 18}" class="small muted">The dashed box is the extent '
-           f"of the symbols, {max_x} × {max_y} px; the sheet's own size isn't in the figures.</text>")]
-    last: list[tuple[float, float]] = []
-    for image_id, symbol_id, _, w, h, ox, oy in sorted(images, key=lambda r: (r[6], r[5])):
-        x, y = margin + ox * s, margin_top + oy * s
-        out.append(f'<rect class="sprite" x="{x}" y="{y}" width="{max(w * s, 2)}" height="{max(h * s, 2)}" rx="1">'
-                   f"<title>{image_id}: {esc(names.get(symbol_id, symbol_id))}, {w} × {h} px at ({ox}, {oy})</title></rect>")
-        lx = x + w * s / 2
-        below = any(abs(lx - px) < 11 and abs(y - py) < 20 for px, py in last)
-        ly = y + h * s + 12 if below else y - 4
-        last.append((lx, y if not below else y + 1000))
-        out.append(f'<text x="{lx}" y="{ly}" text-anchor="middle" class="small bold">{image_id}</text>')
-    out.append("</svg>")
-    table = ('<table><thead><tr><th>Id</th><th>Symbol</th><th>Size</th><th>Offset</th></tr></thead><tbody>'
-             + "".join(f"<tr><td>{i}</td><td><code>{esc(names.get(sid, sid))}</code></td><td>{w} × {h}</td>"
-                       f"<td>{ox}, {oy}</td></tr>" for i, sid, _, w, h, ox, oy in images)
-             + "</tbody></table>")
-    used = Counter(c for _, _, c, *_ in images)
-    def sheet(c) -> str:
-        return f"content_id {c}, <code>{esc(content_uri.get(c, '?'))}</code>"
-
-    if len(used) == 1:
-        sheets = f"All {len(images)} are in one sheet: {sheet(next(iter(used)))}."
-    else:
-        sheets = "; ".join(f"{n} are in {sheet(c)}" for c, n in used.most_common()) + "."
-    return f'<div class="figure mid">{"".join(out)}</div>', table, sheets
