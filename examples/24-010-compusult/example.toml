@@ -1,0 +1,339 @@
+# What examples.sql stands on: where it follows the figures of OGC 24-010, where a value stands in for one the
+# figures don't show, and which validator results rest on such a value. Read by `gpkg_portrayal.examples`,
+# which writes reports/24-010-examples.md.
+#
+# [[stand_in]]  a value or row that isn't in the figures
+#   id        used by [[result]] and [[question]]
+#   kind      placeholder (a value of a table 24-050 or 24-049 defines) | stub (anything else, there only so
+#             references resolve)
+#   where     the table, column and rows
+#   shown     what the figure does show of it
+#   instead   what examples.sql holds instead
+#
+# [[question]]  what can't be known from the figures; for Compusult
+#   id, ask, why  (why it matters for 24-050)
+#
+# [[result]]  how a validator result is grouped; the first that matches applies, and each should match one
+#   requirement, check, part (optional), contains (optional: text in the message or the evidence)
+#   rests_on  stand-in ids; empty means the result is evidence from the figures
+#   question  optional: the question that would settle it
+#   note      optional: said with the result in the report
+#
+# [[mapping]]  24-010 identifier -> the identifier in 24-050 or 24-049, or "" for none; then `about` says
+#              what it is about
+
+title = "OGC 24-010, Annex B: Compusult's RBT GeoPackage"
+source = "https://docs.ogc.org/per/24-010.html"
+producer = "Compusult's WES GeoPackager"
+figures = "B.4, B.5, B.6, B.11, B.13 to B.24"
+transcribed_by = "Claude, from the figure images of the HTML edition, 2026-12-02"
+report = "reports/24-010-examples.md"
+include = [["A second producer: Tech Maven's script, described", "tech-maven.md"]]
+structure = "The figures show data, not DDL, so the tables of 24-050 and 24-049 are made with the example SQL of those documents. The column names in each figure match that SQL (B.18 shows the columns of `gpkgext_symbols` in another order; B.23 has no header row). Results about what the DDL declares, such as primary keys and column types, rest on that SQL rather than on Compusult's tables."
+highlights = [
+  "`gpkgext_symbols.uri` holds the symbol's name, such as `dot-8` (B.18). That isn't a URI, and 24-050 calls `uri` \"a resolvable URI\". Tech Maven's script does the same, so both producers read the column as a name (finding `contradiction/resolvable-uri`; see also /rec/geopackage-styling/symbol-uris).",
+  "`gpkgext_symbols` has a `title` column, as the example SQL does but the requirement text doesn't (finding `columns/gpkgext_symbols/title`). Both producers fill it.",
+  "Ten of the thirteen fonts have glyphs only and `font` NULL, which part 2 of /fonts allows.",
+  "The GeoDataClasses are `http://www.opengis.net/def/geodataclass/NSG/0/rbt-…`, where Tech Maven's script writes `https://`. Under the \"simple identifier comparison\" of the definition these are different classes (finding `unstated/geodataclass-uri-form`).",
+  "What the figures can't show: whether the stored style sheets' sources point to the GeoDataClasses (part 2 of /mapboxgl-style), whether the Noto fonts are gzipped, as 24-010 says, rather than TrueType, and whether the sprites fit their sheets. These are questions 2 to 5 below. Tech Maven's script stores its styles unchanged and its fonts as zips of `.ttf` files.",
+  "GDAL's validate_gpkg.py reports the two `vector-tiles` tables under GeoPackage Req 17, 39 and 43. That concerns the vector tiles extension, which 24-050 doesn't cover.",
+]
+
+# --- stand-ins ---
+
+[[stand_in]]
+id = "ddl"
+kind = "stub"
+where = "the DDL of the 24-050 and 24-049 tables"
+shown = "The column names, in each figure's header row (not in B.23). DBeaver shows link marks in style_id, symbol_id, content_id and sa_id, as it does for declared foreign keys, which fits that SQL."
+instead = "The example SQL of 24-050 and 24-049."
+
+[[stand_in]]
+id = "srs-3395"
+kind = "stub"
+where = "gpkg_spatial_ref_sys, srs_id 3395"
+shown = "Every table uses srs_id 3395 (Figure B.4); the row isn't shown."
+instead = "EPSG:3395 as GDAL writes it."
+
+[[stand_in]]
+id = "tile-tables"
+kind = "stub"
+where = "the tables physical, hillshade3395, cultural, imagery; gpkg_tile_matrix rows of physical, hillshade3395 and imagery"
+shown = "gpkg_contents (B.4), gpkg_tile_matrix_set (B.5) and the tile matrix of cultural (B.6) are transcribed. B.8 shows tiles of physical."
+instead = "Empty tile tables with the GeoPackage 1.4 DDL, and zoom level 0 of the three tile matrices not shown."
+
+[[stand_in]]
+id = "vt-layers"
+kind = "stub"
+where = "gpkgext_vt_layers rows 43 to 56; gpkgext_vt_fields; gpkgext_content_types"
+shown = "B.11 shows one row of gpkgext_vt_layers (id 15) and is transcribed; B.23 annotates rows 43 to 56; B.24 registers all three tables."
+instead = "Rows 43 to 56 with only an id, and the other two tables empty, with an id column only."
+
+[[stand_in]]
+id = "sa-reference-columns"
+kind = "stub"
+where = "gpkgext_sa_reference, the column order, and the rows not shown"
+shown = "B.23 shows 26 rows from the middle of the table, without its header row."
+instead = "The 26 rows, read as (table_name, key_column_name, key_value, sa_id), the order of 24-049."
+
+[[stand_in]]
+id = "style-sheets"
+kind = "placeholder"
+where = "gpkgext_stylesheets.stylesheet, rows 1 to 8"
+shown = "The size of each, and its start: {\"version\":8,\"name\":\"RBT-…. B.15 and B.21 show the style RBT-TPC-3395 as the tile server served it, the producer's input."
+instead = "Row 7: the input style of B.15 and B.21, without owner, metadata and the 146 layers. The others: version and name, with empty sources and layers."
+
+[[stand_in]]
+id = "sprite-sheets"
+kind = "placeholder"
+where = "gpkgext_symbol_content.content, rows 1 to 5"
+shown = "The size of each, and that each starts with the PNG signature and an IHDR chunk; the pixel size isn't readable."
+instead = "A 1 x 1 transparent PNG."
+
+[[stand_in]]
+id = "fonts"
+kind = "placeholder"
+where = "gpkgext_fonts.font, rows 11 to 13 (the Noto fonts)"
+shown = "The size of each, and that it starts with bytes DBeaver doesn't print, followed by \"ì½\". 24-010 (B.1.2.2) says uploaded TrueType fonts \"are gzipped before inserting\"."
+instead = "A gzipped stub TrueType header."
+
+[[stand_in]]
+id = "glyphs"
+kind = "placeholder"
+where = "gpkgext_fonts.glyphs, rows 1 to 13"
+shown = "The size of each, and that each starts with \"PK\", the signature of a zip file."
+instead = "A zip holding one empty file, 0-255.pbf."
+
+# --- questions for Compusult ---
+
+[[question]]
+id = "tables"
+ask = "Could you share the portrayal tables of one RBT GeoPackage from the sprint: gpkgext_styles, gpkgext_stylesheets, gpkgext_symbols, gpkgext_symbol_images, gpkgext_symbol_content, gpkgext_fonts, gpkgext_semantic_annotations, gpkgext_sa_reference and gpkg_extensions, without the tiles? That one file would settle the questions below."
+why = "The figures show the rows but not the BLOBs, and the BLOBs are where most of 24-050's requirements apply."
+
+[[question]]
+id = "stored-style-sheets"
+ask = "Are the style sheets stored as the tile server served them, with each source's url pointing to the TileJSON on the tile server (Figure B.21)? Or does the producer replace them with the GeoDataClass URIs, as /req/rbt/mapboxgl-style asks?"
+why = "Part 2 of /req/geopackage-styling/mapboxgl-style: a source's url SHALL be the GeoDataClass of its tileset. B.1.2.2 says the semantic annotations are made from \"any GeoDataClass semantic annotations found in the Mapbox stylesheet sources\"."
+
+[[question]]
+id = "sprite-sizes"
+ask = "What is the pixel size of each sprite sheet in gpkgext_symbol_content?"
+why = "The validator checks that each sprite rectangle in gpkgext_symbol_images lies on its sheet (row 9 of B.19 starts at x = 512)."
+
+[[question]]
+id = "font-encoding"
+ask = "Are the Noto fonts in gpkgext_fonts.font gzipped TrueType files, as B.1.2.2 suggests?"
+why = "/req/geopackage-styling/fonts says \"the TrueType or OpenType font as a BLOB\" and says nothing about compression. If the fonts are gzipped, either the text allows it or the GeoPackages differ from it."
+
+[[question]]
+id = "glyph-names"
+ask = "What are the file names inside the glyphs zips: 0-255.pbf at the top, or inside a folder named after the font stack?"
+why = "/req/geopackage-styling/fonts names the files {rangeLo-rangeHi}.pbf; the text doesn't say whether folders are allowed."
+
+# --- how each result is grouped ---
+
+[[result]]
+check = "primary key"
+rests_on = ["ddl"]
+
+[[result]]
+requirement = "/req/geopackage-semantic/sa-reference"
+check = "columns"
+rests_on = ["sa-reference-columns"]
+
+[[result]]
+requirement = "/req/geopackage-styling/styles"
+check = "`uri` resolves"
+rests_on = []
+note = "Not tried: the URIs point to the sprint's development tile server."
+
+[[result]]
+requirement = "/req/geopackage-styling/style-sheets"
+check = "BLOB columns"
+rests_on = ["ddl", "style-sheets"]
+note = "B.14 shows the style sheets with a size in brackets, as DBeaver shows BLOBs."
+
+[[result]]
+requirement = "/req/geopackage-styling/symbols"
+check = "`uri` is a URI"
+rests_on = []
+note = "In B.18 `uri` holds the symbol's name. Tech Maven's producer does the same (see below)."
+
+[[result]]
+requirement = "/req/geopackage-styling/symbol-images"
+check = "sprites inside the sheet"
+rests_on = ["sprite-sheets"]
+question = "sprite-sizes"
+
+[[result]]
+requirement = "/req/geopackage-styling/symbol-content"
+check = "BLOB columns"
+rests_on = ["ddl", "sprite-sheets"]
+
+[[result]]
+requirement = "/req/geopackage-styling/symbol-content"
+check = "content matches format"
+rests_on = []
+note = "B.16 shows the PNG signature at the start of each content; the placeholder keeps it."
+
+[[result]]
+requirement = "/req/geopackage-styling/fonts"
+check = "BLOB columns"
+rests_on = ["ddl", "fonts", "glyphs"]
+
+[[result]]
+requirement = "/req/geopackage-styling/fonts"
+check = "font is TrueType or OpenType"
+rests_on = ["fonts"]
+question = "font-encoding"
+note = "If B.1.2.2 is right that the fonts are gzipped, this result stands."
+
+[[result]]
+requirement = "/req/geopackage-styling/fonts"
+check = "glyphs zip"
+rests_on = ["glyphs"]
+question = "glyph-names"
+
+[[result]]
+requirement = "/req/geopackage-styling/mapboxgl-style"
+check = "is a Mapbox GL style"
+rests_on = ["style-sheets"]
+question = "stored-style-sheets"
+
+[[result]]
+requirement = "/req/geopackage-styling/mapboxgl-style"
+check = "source url is a GeoDataClass"
+rests_on = ["style-sheets"]
+question = "stored-style-sheets"
+note = "Row 7 holds the input style of B.21, whose sources point to the tile server's TileJSON. If the producer stores it unchanged, this result stands."
+
+[[result]]
+requirement = "/req/geopackage-semantic/semantic-annotations"
+check = "`uri` resolves"
+rests_on = []
+note = "Not tried: 24-010 says the RBT GeoDataClass URIs are provisional and don't resolve."
+
+[[result]]
+requirement = "/req/geopackage-semantic/sa-reference"
+check = "references"
+rests_on = ["vt-layers", "sa-reference-columns"]
+
+[[result]]
+requirement = "GeoPackage 1.4 Req 17"
+check = "gdal validate_gpkg"
+contains = "vector-tiles"
+rests_on = []
+note = "About the vector tiles extension that 24-010 includes, not about 24-050: GDAL's validate_gpkg.py knows only the data types of the core (its comment on this check says it is \"no longer required actually\")."
+
+[[result]]
+requirement = "GeoPackage 1.4 Req 39"
+check = "gdal validate_gpkg"
+rests_on = []
+note = "About the vector tiles extension, not about 24-050: GDAL's validate_gpkg.py looks only for tables with the data type tiles or 2d-gridded-coverage. B.5 shows these rows."
+
+[[result]]
+requirement = "GeoPackage 1.4 Req 43"
+check = "gdal validate_gpkg"
+contains = "physical"
+rests_on = ["tile-tables"]
+note = "As for cultural; the tile matrix of physical isn't shown."
+
+[[result]]
+requirement = "GeoPackage 1.4 Req 43"
+check = "gdal validate_gpkg"
+contains = "cultural"
+rests_on = []
+note = "About the vector tiles extension, not about 24-050, as for Req 39. B.6 shows these rows."
+
+# --- 24-010's identifiers ---
+
+[[mapping]]
+rbt = "/req/rbt/extensions"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/req/rbt/geodataclasses"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/req/rbt/world-mercator"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/req/rbt/map-tiles"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/req/rbt/physical-cultural-features"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/req/rbt/hillshade"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/req/rbt/included-styles"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/rec/rbt/included-fonts"
+here = ""
+about = "the RBT profile"
+[[mapping]]
+rbt = "/req/rbt/vector-tiles"
+here = ""
+about = "vector tiles"
+[[mapping]]
+rbt = "/req/rbt/vector-tiles-layers"
+here = ""
+about = "vector tiles"
+[[mapping]]
+rbt = "/req/rbt/vector-tiles-fields"
+here = ""
+about = "vector tiles"
+[[mapping]]
+rbt = "/req/rbt/content-types"
+here = ""
+about = "vector tiles"
+[[mapping]]
+rbt = "/req/rbt/mapbox-vector-tiles"
+here = ""
+about = "vector tiles"
+[[mapping]]
+rbt = "/rec/rbt/mvt-id"
+here = ""
+about = "vector tiles"
+[[mapping]]
+rbt = "/req/rbt/semantic-annotations"
+here = "/req/geopackage-semantic/semantic-annotations"
+[[mapping]]
+rbt = "/req/rbt/sa-reference"
+here = "/req/geopackage-semantic/sa-reference"
+[[mapping]]
+rbt = "/req/rbt/styles"
+here = "/req/geopackage-styling/styles"
+[[mapping]]
+rbt = "/rec/rbt/styles-uris"
+here = "/rec/geopackage-styling/styles-uris"
+[[mapping]]
+rbt = "/req/rbt/style-sheets"
+here = "/req/geopackage-styling/style-sheets"
+[[mapping]]
+rbt = "/req/rbt/symbols"
+here = "/req/geopackage-styling/symbols"
+[[mapping]]
+rbt = "/rec/rbt/symbol-uris"
+here = "/rec/geopackage-styling/symbol-uris"
+[[mapping]]
+rbt = "/req/rbt/symbol-images"
+here = "/req/geopackage-styling/symbol-images"
+[[mapping]]
+rbt = "/req/rbt/symbol-content"
+here = "/req/geopackage-styling/symbol-content"
+[[mapping]]
+rbt = "/req/rbt/fonts"
+here = "/req/geopackage-styling/fonts"
+[[mapping]]
+rbt = "/req/rbt/mapboxgl-style"
+here = "/req/geopackage-styling/mapboxgl-style"

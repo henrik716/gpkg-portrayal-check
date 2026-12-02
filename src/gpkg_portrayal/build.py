@@ -3,6 +3,7 @@
 Usage:
   uv run python -m gpkg_portrayal.build [--out work/base.gpkg]
   uv run python -m gpkg_portrayal.build --case cases/fonts/neither-font-nor-glyphs.sql [--out work/case.gpkg]
+  uv run python -m gpkg_portrayal.build --example 24-010-compusult [--out work/example.gpkg]
 
 The base GeoPackage is a GeoPackage 1.4 with one feature table (`places`, two points). Its core tables use
 the DDL of the GeoPackage 1.4 specification (Annex C). The portrayal tables (24-050) and the semantic
@@ -16,6 +17,9 @@ A case is SQL applied to the base. Its header says what it breaks and what the v
 
   -- breaks: each font row needs `font` or `glyphs` (part 2 of /fonts)
   -- expect: differs /req/geopackage-styling/fonts part 2
+
+An example (examples/<name>/examples.sql) is SQL applied to the core and the empty extension tables, without
+the base content and without the provisional registrations: it brings its own.
 """
 
 from __future__ import annotations
@@ -37,6 +41,7 @@ from gpkg_portrayal.spec_model import load_snapshot
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "cases"
+EXAMPLES = ROOT / "examples"
 APPLICATION_ID = 0x47504B47  # "GPKG"
 USER_VERSION = 10400  # GeoPackage 1.4.0
 
@@ -160,19 +165,39 @@ def example_sql(snapshot: dict) -> dict[str, list[str]]:
     return out
 
 
+def create_core(conn: sqlite3.Connection) -> None:
+    """The GeoPackage 1.4 core: header, the core tables, and the three SRS rows every GeoPackage has."""
+    conn.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+    conn.execute(f"PRAGMA user_version = {USER_VERSION}")
+    conn.executescript(CORE_DDL)
+    srs = [("WGS 84 geodetic", 4326, "EPSG", 4326, WGS84, "longitude/latitude coordinates in decimal degrees"),
+           ("Undefined cartesian SRS", -1, "NONE", -1, "undefined", "undefined cartesian coordinate reference system"),
+           ("Undefined geographic SRS", 0, "NONE", 0, "undefined", "undefined geographic coordinate reference system")]
+    conn.executemany("INSERT INTO gpkg_spatial_ref_sys VALUES (?, ?, ?, ?, ?, ?)", srs)
+
+
+def create_extension_tables(conn: sqlite3.Connection, snapshot: dict, register: bool = True) -> None:
+    """The 24-050 and 24-049 tables, created with the documents' example SQL, and registered under provisional
+    names unless `register` is false."""
+    before = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    for document, statements in example_sql(snapshot).items():
+        for sql in statements:
+            conn.executescript(sql)
+        after = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if register:
+            for table in sorted(after - before - {"sqlite_sequence"}):
+                conn.execute("INSERT INTO gpkg_extensions VALUES (?, NULL, ?, ?, 'read-write')",
+                             (table, EXTENSION_NAMES.get(document, f"draft_{document.replace('-', '_')}"),
+                              snapshot["documents"][document]["external_id"]))
+        before = after
+
+
 def build_base(path: Path, snapshot: dict | None = None) -> Path:
     snapshot = snapshot or load_snapshot()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)
     with closing(sqlite3.connect(path)) as conn:
-        conn.execute(f"PRAGMA application_id = {APPLICATION_ID}")
-        conn.execute(f"PRAGMA user_version = {USER_VERSION}")
-        conn.executescript(CORE_DDL)
-        srs = [("WGS 84 geodetic", 4326, "EPSG", 4326, WGS84, "longitude/latitude coordinates in decimal degrees"),
-               ("Undefined cartesian SRS", -1, "NONE", -1, "undefined", "undefined cartesian coordinate reference system"),
-               ("Undefined geographic SRS", 0, "NONE", 0, "undefined", "undefined geographic coordinate reference system")]
-        conn.executemany("INSERT INTO gpkg_spatial_ref_sys VALUES (?, ?, ?, ?, ?, ?)", srs)
-
+        create_core(conn)
         conn.execute("CREATE TABLE places (fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom POINT, name TEXT)")
         for name, x, y in PLACES:
             conn.execute("INSERT INTO places (geom, name) VALUES (?, ?)", (gpkg_point(x, y), name))
@@ -180,18 +205,7 @@ def build_base(path: Path, snapshot: dict | None = None) -> Path:
         conn.execute("INSERT INTO gpkg_contents (table_name, data_type, identifier, min_x, min_y, max_x, max_y, srs_id)"
                      " VALUES ('places', 'features', 'places', ?, ?, ?, ?, 4326)", (min(xs), min(ys), max(xs), max(ys)))
         conn.execute("INSERT INTO gpkg_geometry_columns VALUES ('places', 'geom', 'POINT', 4326, 0, 0)")
-
-        # The extension tables, created with the documents' example SQL, and registered.
-        before = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        for document, statements in example_sql(snapshot).items():
-            for sql in statements:
-                conn.executescript(sql)
-            after = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-            for table in sorted(after - before - {"sqlite_sequence"}):
-                conn.execute("INSERT INTO gpkg_extensions VALUES (?, NULL, ?, ?, 'read-write')",
-                             (table, EXTENSION_NAMES.get(document, f"draft_{document.replace('-', '_')}"),
-                              snapshot["documents"][document]["external_id"]))
-            before = after
+        create_extension_tables(conn, snapshot)
 
         style = insert(conn, "gpkgext_styles", {"id": 1, "style": "default", "description": "An example style",
                                                 "uri": STYLE_URI})
@@ -265,6 +279,27 @@ def build_case(case: Path | Case, path: Path, snapshot: dict | None = None) -> P
     return path
 
 
+def example_path(example: str | Path) -> Path:
+    """examples/<name>/examples.sql for a name, else the path given (a folder or the SQL file)."""
+    path = Path(example)
+    if not path.exists() and (EXAMPLES / str(example)).is_dir():
+        path = EXAMPLES / str(example)
+    return path / "examples.sql" if path.is_dir() else path
+
+
+def build_example(example: str | Path, path: Path, snapshot: dict | None = None) -> Path:
+    snapshot = snapshot or load_snapshot()
+    sql = example_path(example).read_text(encoding="utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.unlink(missing_ok=True)
+    with closing(sqlite3.connect(path)) as conn:
+        create_core(conn)
+        create_extension_tables(conn, snapshot, register=False)
+        conn.executescript(sql)
+        conn.commit()
+    return path
+
+
 def all_cases() -> list[Path]:
     return sorted(CASES.glob("*/*.sql"))
 
@@ -272,9 +307,16 @@ def all_cases() -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--case", type=Path, help="SQL to apply to the base GeoPackage")
-    parser.add_argument("--out", type=Path, help="where to write it (default: work/base.gpkg or work/<case>.gpkg)")
+    parser.add_argument("--example", help="an example: a name under examples/, or its folder")
+    parser.add_argument("--out", type=Path,
+                        help="where to write it (default: work/base.gpkg, work/<case>.gpkg or work/<example>.gpkg)")
     args = parser.parse_args(argv)
-    if args.case:
+    if args.case and args.example:
+        parser.error("give --case or --example, not both")
+    if args.example:
+        sql = example_path(args.example)
+        out = build_example(sql, args.out or ROOT / "work" / f"{sql.parent.name}.gpkg")
+    elif args.case:
         out = args.out or ROOT / "work" / f"{args.case.parent.name}-{args.case.stem}.gpkg"
         build_case(args.case, out)
     else:

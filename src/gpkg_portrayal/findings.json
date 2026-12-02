@@ -614,6 +614,24 @@
    "status": "open"
   },
   {
+   "id": "unstated/geodataclass-uri-form",
+   "category": "unstated",
+   "document": "styling",
+   "summary": "A geodataclass is “a URI”, compared “using a simple identifier comparison”, but neither 24-050 nor 24-049 says how the URI is written. In the code sprint (OGC 24-010) the two producers differ: Compusult's tables (Figure B.22) and the 24-010 text use `http://www.opengis.net/def/geodataclass/NSG/0/rbt-physical`, and Tech Maven's producer script writes `https://www.opengis.net/def/geodataclass/...`. Under a simple comparison these are different classes, so a style from one producer wouldn't match the data of the other (part 2 of /mapboxgl-style). OGC's definition URIs are conventionally written with http (`http://www.opengis.net/def/crs/OGC/1.3/CRS84`, for example), and the commented-out tests in Annex A use the http form too.",
+   "requirement": "/req/geopackage-styling/mapboxgl-style",
+   "file": "spec/styling/sections/04-terms_and_definitions.adoc",
+   "lines": [
+    23
+   ],
+   "evidence": [
+    "Text: “using a simple identifier comparison,”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
    "id": "abstract-test:/req/geopackage-styling/mapboxgl-style",
    "category": "missing",
    "document": "styling",

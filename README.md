@@ -18,6 +18,9 @@ The work follows the tasks in [opengeospatial/geopackage#697](https://github.com
 | `src/gpkg_portrayal/vendor/` | GDAL's `validate_gpkg.py` (MIT), copied unchanged and pinned to a GDAL commit; see its README. |
 | `src/gpkg_portrayal/build.py` | Builds the base GeoPackage: GeoPackage 1.4 core tables from the specification's DDL, one feature table, and the portrayal and semantic-annotation tables from the documents' own example SQL, holding one style. |
 | `cases/` | SQL applied to the base GeoPackage, each breaking one thing, with a header that says what the validator should report. `cases/valid/` breaks nothing. |
+| [`examples/24-010-compusult/`](examples/24-010-compusult/README.md) | The tables of Compusult's RBT GeoPackage from the 2024 code sprint, transcribed from the figures of OGC 24-010 Annex B, with every value the figures don't show marked as a stand-in. |
+| `src/gpkg_portrayal/examples.py` | Builds an example, checks it, and sorts the results into evidence and results that rest on a stand-in, with the questions that would settle the latter. |
+| [`reports/24-010-examples.md`](reports/24-010-examples.md) | The report on the 24-010 examples (generated). |
 | `tests/` | Tests for the tools, run on small fixture documents rather than the live specification. |
 
 ## Use
@@ -31,6 +34,8 @@ uv run tools/extract_requirements.py ../geopackage --spec styling
 uv run python -m gpkg_portrayal.findings          # reports/findings.md, after extracting
 uv run python -m gpkg_portrayal.validate my.gpkg  # --json out.json, --resolve (looks up http(s) URIs), --strict
 uv run python -m gpkg_portrayal.build             # work/base.gpkg; --case cases/fonts/woff-font.sql for a case
+uv run python -m gpkg_portrayal.build --example 24-010-compusult   # work/24-010-compusult.gpkg
+uv run python -m gpkg_portrayal.examples          # reports/24-010-examples.md
 uv run pytest                                     # also builds and checks every case
 ```
 

@@ -8,7 +8,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 |---|---|---|---|
 | contradiction | The text and the example SQL disagree, or the text disagrees with itself | 3 | 0 |
 | inconsistent | The document does the same thing differently in different places | 3 | 0 |
-| unstated | The example SQL decides something the text leaves open | 9 | 2 |
+| unstated | The example SQL decides something the text leaves open | 10 | 2 |
 | missing | A reference, test, declaration or definition the document needs is not there | 18 | 0 |
 | editorial | Wording, typos, and examples that don't run | 10 | 0 |
 
@@ -108,6 +108,8 @@ Automatic findings compare each requirement's text with the example SQL that fol
 
 ### [/req/geopackage-styling/mapboxgl-style](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/06-styling.adoc#L228): For including MapboxGL style sheets
 
+- **unstated** · A geodataclass is “a URI”, compared “using a simple identifier comparison”, but neither 24-050 nor 24-049 says how the URI is written. In the code sprint (OGC 24-010) the two producers differ: Compusult's tables (Figure B.22) and the 24-010 text use `http://www.opengis.net/def/geodataclass/NSG/0/rbt-physical`, and Tech Maven's producer script writes `https://www.opengis.net/def/geodataclass/...`. Under a simple comparison these are different classes, so a style from one producer wouldn't match the data of the other (part 2 of /mapboxgl-style). OGC's definition URIs are conventionally written with http (`http://www.opengis.net/def/crs/OGC/1.3/CRS84`, for example), and the commented-out tests in Annex A use the http form too. ([04-terms_and_definitions.adoc:23](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/04-terms_and_definitions.adoc#L23)) <sub>`unstated/geodataclass-uri-form`</sub>
+  - Text: “using a simple identifier comparison,”
 - **missing** · No abstract test targets this requirement. <sub>`abstract-test:/req/geopackage-styling/mapboxgl-style`</sub>
 - **missing** · The only link described from a style to the data it portrays is the Mapbox GL source `url` set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so. ([06-styling.adoc:231](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/06-styling.adoc#L231)) <sub>`missing/style-to-layers`</sub>
   - Text: “SHALL refer to a particular tileset by setting the `url` field”
