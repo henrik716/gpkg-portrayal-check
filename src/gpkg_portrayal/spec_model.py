@@ -18,7 +18,9 @@ PRIMARY_KEY = re.compile(r"\bprimary key\b", re.IGNORECASE)
 FOREIGN_KEY = re.compile(r"\bforeign key to `(\w+)`", re.IGNORECASE)
 OPTIONAL = re.compile(r"\boptional\b", re.IGNORECASE)
 BLOB = re.compile(r"\bBLOB\b")
-UNIQUE = re.compile(r"\bunique(?:ly)?\b", re.IGNORECASE)
+# "a resolvable name to uniquely reference a … entry" makes the column unique; "the value of the key column
+# that uniquely identifies the row" (24-049) is about another table's key, so "that uniquely" doesn't count.
+UNIQUE = re.compile(r"\bunique\b|(?<!\bthat )\buniquely\b", re.IGNORECASE)
 AUTOINCREMENT = re.compile(r"\bAUTOINCREMENT\b", re.IGNORECASE)
 CREATE_TABLE = re.compile(r"(?=\bCREATE\s+TABLE\b)", re.IGNORECASE)
 
@@ -39,6 +41,7 @@ class TextTable:
     name: str
     document: str
     requirement: str
+    part: int  # the number of the part (from 1) that lists the columns
     columns: dict[str, TextColumn]
 
 
@@ -72,7 +75,7 @@ def text_tables(snapshot: dict) -> dict[str, TextTable]:
     """Every table a `part::` lists columns for, with what each column's bullet says about it."""
     tables: dict[str, TextTable] = {}
     for ident, req in snapshot["requirements"].items():
-        for part in req["parts"]:
+        for number, part in enumerate(req["parts"], start=1):
             table = part.get("table")
             if not table or table in tables:
                 continue
@@ -86,7 +89,7 @@ def text_tables(snapshot: dict) -> dict[str, TextTable]:
                         name=name, text=bullet, primary_key=bool(PRIMARY_KEY.search(text)),
                         foreign_key=fk[1] if fk else None, optional=bool(OPTIONAL.search(text)),
                         blob=bool(BLOB.search(text)), unique=bool(UNIQUE.search(text)))
-            tables[table] = TextTable(table, req["document"], ident, columns)
+            tables[table] = TextTable(table, req["document"], ident, number, columns)
     return tables
 
 

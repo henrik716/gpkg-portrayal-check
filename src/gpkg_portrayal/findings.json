@@ -89,7 +89,11 @@
    "evidence": [],
    "source": "automatic",
    "quote_found": null,
-   "note": null,
+   "note": {
+    "finding": "extension-declaration/styling",
+    "comment": "When the extension gets a name: GDAL's validate_gpkg.py (commit 472a051) rejects `gpkg_` extension names it doesn't know under GeoPackage Req 62, once per `gpkg_extensions` row (cases/core/gpkg-prefixed-name.sql). A `gpkg_` name needs a change to GDAL as well.",
+    "by": "Claude, testing with GDAL's validate_gpkg.py"
+   },
    "status": "open"
   },
   {
@@ -734,6 +738,24 @@
    "status": "open"
   },
   {
+   "id": "missing/geodataclass-type",
+   "category": "missing",
+   "document": "semantic-annotations",
+   "summary": "The `type` value `GeoDataClass`, which /mapboxgl-style in 24-050 depends on, appears only in a NOTE. 24-049 defines no values for `type`, and doesn't say how it is spelled (the validator compares it without regard to case).",
+   "requirement": null,
+   "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+   "lines": [
+    45
+   ],
+   "evidence": [
+    "Text: “to a `GeoDataClass` `type` of semantic annotation”"
+   ],
+   "source": "reading",
+   "quote_found": true,
+   "note": null,
+   "status": "open"
+  },
+  {
    "id": "nullable/gpkgext_semantic_annotations/uri",
    "category": "unstated",
    "document": "semantic-annotations",
@@ -746,6 +768,24 @@
    "evidence": [
     "Text: `uri`, the resolvable URI for the semantic concept",
     "SQL: `uri TEXT`"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "unique/gpkgext_sa_reference/table_name+key_column_name+key_value+sa_id",
+   "category": "unstated",
+   "document": "semantic-annotations",
+   "summary": "The example SQL makes the combination of `table_name`, `key_column_name`, `key_value`, `sa_id` unique in `gpkgext_sa_reference`; the requirement text doesn't say so.",
+   "requirement": "/req/geopackage-semantic/sa-reference",
+   "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+   "lines": [
+    50
+   ],
+   "evidence": [
+    "SQL: `UNIQUE(table_name, key_column_name, key_value, sa_id)`"
    ],
    "source": "automatic",
    "quote_found": null,

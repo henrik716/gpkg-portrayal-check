@@ -14,6 +14,10 @@ The work follows the tasks in [opengeospatial/geopackage#697](https://github.com
 | `src/gpkg_portrayal/findings.py` | Findings on the text: where the text and the example SQL disagree, what the SQL decides that the text leaves open, what is missing (references, abstract tests, the extension declaration), and editorial slips. |
 | `findings/notes.toml` | Findings from reading, each anchored by a quote that is looked up on every run, and notes on findings: who answered, and whether a finding is set aside as intended or explained. |
 | [`reports/findings.md`](reports/findings.md) | The findings, grouped by requirement (generated, with `src/gpkg_portrayal/findings.json` for the pages). |
+| `src/gpkg_portrayal/validate.py` | Checks a GeoPackage against 24-050 and 24-049 requirement by requirement, and against GeoPackage 1.4 with GDAL's `validate_gpkg.py`. Each result is one of: holds, differs, unspecified (the GeoPackage does something the text doesn't settle; the result names the finding on the text), not applicable, not checked. |
+| `src/gpkg_portrayal/vendor/` | GDAL's `validate_gpkg.py` (MIT), copied unchanged and pinned to a GDAL commit; see its README. |
+| `src/gpkg_portrayal/build.py` | Builds the base GeoPackage: GeoPackage 1.4 core tables from the specification's DDL, one feature table, and the portrayal and semantic-annotation tables from the documents' own example SQL, holding one style. |
+| `cases/` | SQL applied to the base GeoPackage, each breaking one thing, with a header that says what the validator should report. `cases/valid/` breaks nothing. |
 | `tests/` | Tests for the tools, run on small fixture documents rather than the live specification. |
 
 ## Use
@@ -25,8 +29,12 @@ uv sync
 uv run tools/extract_requirements.py              # ../geopackage, styling + semantic-annotations
 uv run tools/extract_requirements.py ../geopackage --spec styling
 uv run python -m gpkg_portrayal.findings          # reports/findings.md, after extracting
-uv run pytest
+uv run python -m gpkg_portrayal.validate my.gpkg  # --json out.json, --resolve (looks up http(s) URIs), --strict
+uv run python -m gpkg_portrayal.build             # work/base.gpkg; --case cases/fonts/woff-font.sql for a case
+uv run pytest                                     # also builds and checks every case
 ```
+
+The GDAL Python bindings are optional. Without them, GDAL's validator skips parsing geometry WKB and gridded-coverage tiles, and the validator reports that as not checked.
 
 ## License
 

@@ -8,8 +8,8 @@ Automatic findings compare each requirement's text with the example SQL that fol
 |---|---|---|---|
 | contradiction | The text and the example SQL disagree, or the text disagrees with itself | 3 | 0 |
 | inconsistent | The document does the same thing differently in different places | 3 | 0 |
-| unstated | The example SQL decides something the text leaves open | 8 | 2 |
-| missing | A reference, test, declaration or definition the document needs is not there | 17 | 0 |
+| unstated | The example SQL decides something the text leaves open | 9 | 2 |
+| missing | A reference, test, declaration or definition the document needs is not there | 18 | 0 |
 | editorial | Wording, typos, and examples that don't run | 10 | 0 |
 
 ## OGC 24-050: GeoPackage Extension for Portrayal Information
@@ -32,6 +32,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **inconsistent** · The conformance clause says there is a single mandatory conformance class, broken down into requirement classes. The document defines neither: all requirements share the prefix `/req/geopackage-styling/`, and Annex A has no conformance class. ([02-conformance.adoc:4](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/02-conformance.adoc#L4)) <sub>`inconsistent/requirement-classes`</sub>
   - Text: “broken down into conceptual requirement classes”
 - **missing** · No requirement says which rows `gpkg_extensions` needs for this extension, or gives the extension a name. <sub>`extension-declaration/styling`</sub>
+  - Note (Claude, testing with GDAL's validate_gpkg.py): When the extension gets a name: GDAL's validate_gpkg.py (commit 472a051) rejects `gpkg_` extension names it doesn't know under GeoPackage Req 62, once per `gpkg_extensions` row (cases/core/gpkg-prefixed-name.sql). A `gpkg_` name needs a change to GDAL as well.
 - **missing** · Annex A has a heading and nothing else: its 180 lines of abstract tests are the RBT profile's (`/conf/rbt/*`), commented out. The conformance clause says conformance is checked with the tests in Annex A. ([aa-ats.adoc:13](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/aa-ats.adoc#L13)) <sub>`missing/annex-a`</sub>
   - Text: “identifier:: https://fgs-dps.gs.mil/#rbt/conf”
 - **missing** · The CartoSym-CSS, CartoSym-JSON and SLD/SE clauses have one sentence each and no requirements (#697 item 3). ([06-styling.adoc:206](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/styling/sections/06-styling.adoc#L206)) <sub>`missing/encoding-clauses`</sub>
@@ -125,12 +126,19 @@ Automatic findings compare each requirement's text with the example SQL that fol
 ### Whole document
 
 - **missing** · No requirement says which rows `gpkg_extensions` needs for this extension, or gives the extension a name. <sub>`extension-declaration/semantic-annotations`</sub>
+- **missing** · The `type` value `GeoDataClass`, which /mapboxgl-style in 24-050 depends on, appears only in a NOTE. 24-049 defines no values for `type`, and doesn't say how it is spelled (the validator compares it without regard to case). ([06-semantic-annotations.adoc:45](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/semantic-annotations/sections/06-semantic-annotations.adoc#L45)) <sub>`missing/geodataclass-type`</sub>
+  - Text: “to a `GeoDataClass` `type` of semantic annotation”
 
 ### [/req/geopackage-semantic/semantic-annotations](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/semantic-annotations/sections/06-semantic-annotations.adoc#L21): For defining semantic annotations
 
 - **unstated** · The text doesn't call `gpkgext_semantic_annotations.uri` optional, but the example SQL lets it be NULL: is it required? <sub>`nullable/gpkgext_semantic_annotations/uri`</sub>
   - Text: `uri`, the resolvable URI for the semantic concept
   - SQL: `uri TEXT`
+
+### [/req/geopackage-semantic/sa-reference](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/semantic-annotations/sections/06-semantic-annotations.adoc#L50): For associating semantic annotations
+
+- **unstated** · The example SQL makes the combination of `table_name`, `key_column_name`, `key_value`, `sa_id` unique in `gpkgext_sa_reference`; the requirement text doesn't say so. <sub>`unique/gpkgext_sa_reference/table_name+key_column_name+key_value+sa_id`</sub>
+  - SQL: `UNIQUE(table_name, key_column_name, key_value, sa_id)`
 
 ### [https://www.opengis.net/spec/geopackage-semantic/1.0/conf/core](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/semantic-annotations/sections/aa-ats.adoc#L11)
 

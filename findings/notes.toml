@@ -152,7 +152,22 @@ file = "spec/styling/sections/03-references.adoc"
 quote = "[[[OGC17-083r4,OGC 17-083r4]]]"
 summary = "The normative references are GeoPackage 1.4.0 (12-128r19) and 2D TMS (17-083r4). Semantic Annotations (24-049), which /mapboxgl-style depends on, is not among them."
 
+# --- From building the validator (Claude, 2026-12-02) ---
+
+[[reading]]
+id = "missing/geodataclass-type"
+category = "missing"
+document = "semantic-annotations"
+file = "spec/semantic-annotations/sections/06-semantic-annotations.adoc"
+quote = "to a `GeoDataClass` `type` of semantic annotation"
+summary = "The `type` value `GeoDataClass`, which /mapboxgl-style in 24-050 depends on, appears only in a NOTE. 24-049 defines no values for `type`, and doesn't say how it is spelled (the validator compares it without regard to case)."
+
 # --- Notes on automatic findings ---
+
+[[note]]
+finding = "extension-declaration/styling"
+comment = "When the extension gets a name: GDAL's validate_gpkg.py (commit 472a051) rejects `gpkg_` extension names it doesn't know under GeoPackage Req 62, once per `gpkg_extensions` row (cases/core/gpkg-prefixed-name.sql). A `gpkg_` name needs a change to GDAL as well."
+by = "Claude, testing with GDAL's validate_gpkg.py"
 
 [[note]]
 finding = "reference:/req/geopackage-styling/semantic-annotations"

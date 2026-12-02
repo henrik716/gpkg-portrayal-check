@@ -1,0 +1,2 @@
+-- breaks: nothing: the base GeoPackage as built (its tables come from the documents' example SQL)
+-- expect: unspecified /req/geopackage-styling/symbols part 1

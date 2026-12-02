@@ -26,9 +26,11 @@ pythonpath = ["tools"]  # the tests import the scripts in tools/
 
 [tool.pyrefly]
 search-path = ["src", "tools"]  # as for pytest, so the editor finds the scripts the tests import
+project-excludes = ["src/gpkg_portrayal/vendor/**"]
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["src/gpkg_portrayal/vendor"]  # copied unchanged from GDAL
 
 [tool.ruff.lint.isort]
 known-first-party = ["gpkg_portrayal", "extract_requirements"]

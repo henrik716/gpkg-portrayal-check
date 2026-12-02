@@ -1,3 +1,5 @@
 * text=auto
 *.sh text eol=lf
 *.gpkg binary
+# vendored code is kept byte for byte, so its checksum holds
+src/gpkg_portrayal/vendor/*.py -text
