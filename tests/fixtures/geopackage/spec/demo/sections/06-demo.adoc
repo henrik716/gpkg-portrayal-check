@@ -1,0 +1,112 @@
+[[DemoClause]]
+== Demo
+
+=== Things
+
+[requirement]
+====
+[%metadata]
+identifier:: /req/demo/things
+description:: For defining things
+part:: Things SHALL be defined as entries in the `gpkgext_things` table containing the following columns:
+* `id`, a primary key
+* `thing`, text naming a thing
+* `width`, `height`, optional dimensions
+that may continue on the next line
+====
+
+.Example SQL statement for creating the `gpkgext_things` table
+[source,sql]
+----
+CREATE TABLE gpkgext_things (
+   id INTEGER PRIMARY KEY,
+   thing TEXT NOT NULL,
+   title TEXT NOT NULL,
+   width INTEGER,
+   height INTEGER,
+   uri TEXT,
+   UNIQUE(uri)
+)
+----
+
+[recommendation]
+====
+[%metadata]
+identifier:: /rec/demo/thing-uris
+description:: Guidance on thing URIs
+part:: Thing URIs SHOULD resolve.
+part:: If no scheme is available, a thing URI SHOULD take the form of: `demo::[thing]`
+(`[thing]` is the name of the thing)
+====
+
+// identifier:: /req/demo/in-a-line-comment
+
+////
+[requirement]
+====
+[%metadata]
+identifier:: /req/demo/commented-out
+part:: This block is commented out.
+====
+////
+
+[requirement]
+====
+[%metadata]
+identifier:: /req/demo/thing-parts
+description:: For defining parts of things
+part:: Parts SHALL be defined in a `gpkgext_thing_parts` table containing the following columns:
+* `thing_id`, a foreign key to `gpkgext_things`
+* `name`, a name that is unique within the thing
+part:: Parts SHALL be annotated as described in `/req/demo/annotations`, and things as in `/req/demo/things`.
+====
+
+[source,sql]
+----
+CREATE TABLE gpkgext_thing_parts (
+   thing_id INTEGER NOT NULL REFERENCES gpkgext_things,
+   name TEXT,
+   UNIQUE(thing_id, name)
+)
+----
+
+.An example that does not run
+[source,sql]
+----
+CREATE TABLE broken (
+----
+
+.A JSON listing whose lines look like comments
+[source,json]
+----
+////
+// not a comment inside a listing
+----
+
+=== Declaring use of the extension
+
+[requirement]
+====
+[%metadata]
+identifier:: /req/demo/extension-declaration
+description:: For declaring use of the demo extension
+part::
++
+--
+The GeoPackage SHALL include the following rows in the table `gpkg_extensions`.
+
+|====
+| table_name       | extension_name
+|`gpkgext_things`  |`demo_things`
+|====
+--
+====
+
+[[rc_demo]]
+[requirements_class]
+====
+[%metadata]
+label:: https://www.opengis.net/geopackage-demo/req
+subject:: Data Product
+inherit:: http://www.geopackage.org/spec140/#extension_mechanism
+====

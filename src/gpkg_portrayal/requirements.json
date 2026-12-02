@@ -1,0 +1,1088 @@
+{
+ "branch": "main",
+ "commit": "2e39d18",
+ "uncommitted_changes": false,
+ "documents": {
+  "styling": {
+   "main": "24-050.adoc",
+   "title": "GeoPackage Extension for Portrayal Information",
+   "docnumber": "24-050",
+   "edition": "1.0.0",
+   "status": "swg-draft",
+   "external_id": "https://www.opengis.net/is/geopackage-styling/1.0",
+   "files": [
+    "spec/styling/sections/00-preface.adoc",
+    "spec/styling/sections/01-scope.adoc",
+    "spec/styling/sections/02-conformance.adoc",
+    "spec/styling/sections/03-references.adoc",
+    "spec/styling/sections/04-terms_and_definitions.adoc",
+    "spec/styling/sections/05-overview.adoc",
+    "spec/styling/sections/06-styling.adoc",
+    "spec/styling/sections/aa-ats.adoc",
+    "spec/styling/sections/ah-history.adoc",
+    "spec/styling/sections/az-bibliography.adoc"
+   ]
+  },
+  "semantic-annotations": {
+   "main": "24-049.adoc",
+   "title": "GeoPackage Extension for Semantic Annotations",
+   "docnumber": "24-049",
+   "edition": "1.0.0",
+   "status": "swg-draft",
+   "external_id": "https://www.opengis.net/is/geopackage-semantic/1.0",
+   "files": [
+    "spec/semantic-annotations/sections/00-preface.adoc",
+    "spec/semantic-annotations/sections/01-scope.adoc",
+    "spec/semantic-annotations/sections/02-conformance.adoc",
+    "spec/semantic-annotations/sections/03-references.adoc",
+    "spec/semantic-annotations/sections/04-terms_and_definitions.adoc",
+    "spec/semantic-annotations/sections/05-overview.adoc",
+    "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+    "spec/semantic-annotations/sections/aa-ats.adoc",
+    "spec/semantic-annotations/sections/ah-history.adoc",
+    "spec/semantic-annotations/sections/az-bibliography.adoc"
+   ]
+  }
+ },
+ "requirements": {
+  "/req/geopackage-styling/styles": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 11,
+   "section": "Styling Requirements",
+   "description": "For defining styles",
+   "parts": [
+    {
+     "text": "Styles to portray the data in a GeoPackage SHALL be defined as entries in the `gpkgext_styles` table containing the following column:",
+     "items": [
+      "`id`, a primary key",
+      "`style`, text naming a specific style",
+      "`description`, an optional text description",
+      "`uri`, a resolvable URI"
+     ],
+     "table": "gpkgext_styles",
+     "columns": [
+      {
+       "names": [
+        "id"
+       ],
+       "text": "a primary key"
+      },
+      {
+       "names": [
+        "style"
+       ],
+       "text": "text naming a specific style"
+      },
+      {
+       "names": [
+        "description"
+       ],
+       "text": "an optional text description"
+      },
+      {
+       "names": [
+        "uri"
+       ],
+       "text": "a resolvable URI"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_styles` table",
+     "line": 21,
+     "sql": "CREATE TABLE gpkgext_styles (\n   id INTEGER PRIMARY KEY,\n   style TEXT NOT NULL,\n   description TEXT,\n   uri TEXT,\n   UNIQUE(uri)\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_styles": {
+       "columns": [
+        {
+         "name": "id",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 1
+        },
+        {
+         "name": "style",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "description",
+         "type": "TEXT",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "uri",
+         "type": "TEXT",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [],
+       "unique": [
+        [
+         "uri"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "/rec/geopackage-styling/styles-uris": {
+   "document": "styling",
+   "kind": "recommendation",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 38,
+   "section": "Styling Requirements",
+   "description": "Guidance on style URIs",
+   "parts": [
+    {
+     "text": "Where possible, style URIs SHOULD resolve to a network-accessible resource."
+    },
+    {
+     "text": "When that is not possible, style URIs SHOULD be unique."
+    },
+    {
+     "text": "If no existing URI scheme is available, a style URI SHOULD take the form of: `gpkgstyle::[geodataclass]::[org]::[style]`"
+    }
+   ],
+   "examples": [],
+   "references": [],
+   "metadata": {}
+  },
+  "/req/geopackage-styling/style-sheets": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 48,
+   "section": "Styling Requirements",
+   "description": "For encoding style sheets",
+   "parts": [
+    {
+     "text": "Style sheets, a list of styling rules encoded in a particular styling language, corresponding to a particular style SHALL be defined as entries in the `gpkgext_stylesheets` table containing the following column:",
+     "items": [
+      "`id`, a primary key",
+      "`style_id`, a foreign key to `gpkgext_styles`",
+      "`format`, the format of the stylesheet (e.g., `mbstyle` or `sld`)",
+      "`stylesheet`, the actual stylesheet BLOB (since some stylesheets are binary)"
+     ],
+     "table": "gpkgext_stylesheets",
+     "columns": [
+      {
+       "names": [
+        "id"
+       ],
+       "text": "a primary key"
+      },
+      {
+       "names": [
+        "style_id"
+       ],
+       "text": "a foreign key to `gpkgext_styles`"
+      },
+      {
+       "names": [
+        "format"
+       ],
+       "text": "the format of the stylesheet (e.g., `mbstyle` or `sld`)"
+      },
+      {
+       "names": [
+        "stylesheet"
+       ],
+       "text": "the actual stylesheet BLOB (since some stylesheets are binary)"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_stylesheets` table",
+     "line": 58,
+     "sql": "CREATE TABLE gpkgext_stylesheets (\n   id INTEGER PRIMARY KEY,\n   style_id INTEGER REFERENCES gpkgext_styles,\n   format TEXT NOT NULL,\n   stylesheet BLOB NOT NULL,\n   UNIQUE(style_id, format)\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_stylesheets": {
+       "columns": [
+        {
+         "name": "id",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 1
+        },
+        {
+         "name": "style_id",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "format",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "stylesheet",
+         "type": "BLOB",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [
+        {
+         "column": "style_id",
+         "table": "gpkgext_styles",
+         "to": null
+        }
+       ],
+       "unique": [
+        [
+         "style_id",
+         "format"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "/req/geopackage-styling/symbols": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 75,
+   "section": "Styling Requirements",
+   "description": "For defining symbols",
+   "parts": [
+    {
+     "text": "Symbols SHALL be defined in a `gpkgext_symbols` table contains containing the following columns:",
+     "items": [
+      "`id`, a primary key",
+      "`symbol`, text naming a specific symbol",
+      "`description`, an optional text description",
+      "`uri`, a resolvable URI"
+     ],
+     "table": "gpkgext_symbols",
+     "columns": [
+      {
+       "names": [
+        "id"
+       ],
+       "text": "a primary key"
+      },
+      {
+       "names": [
+        "symbol"
+       ],
+       "text": "text naming a specific symbol"
+      },
+      {
+       "names": [
+        "description"
+       ],
+       "text": "an optional text description"
+      },
+      {
+       "names": [
+        "uri"
+       ],
+       "text": "a resolvable URI"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_symbols` table",
+     "line": 85,
+     "sql": "CREATE TABLE gpkgext_symbols (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   uri TEXT,\n   symbol TEXT NOT NULL,\n   title TEXT NOT NULL,\n   description TEXT\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_symbols": {
+       "columns": [
+        {
+         "name": "id",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 1
+        },
+        {
+         "name": "uri",
+         "type": "TEXT",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "symbol",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "title",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "description",
+         "type": "TEXT",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [],
+       "unique": []
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "/rec/geopackage-styling/symbol-uris": {
+   "document": "styling",
+   "kind": "recommendation",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 102,
+   "section": "Styling Requirements",
+   "description": "Guidance on symbol URIs",
+   "parts": [
+    {
+     "text": "Where possible, symbol URIs SHOULD resolve to a network-accessible resource."
+    },
+    {
+     "text": "When that is not possible, symbol URIs SHOULD be unique."
+    },
+    {
+     "text": "If no existing URI scheme is available, a symbol URI SHOULD take the form of: `gpkgsym::[geodataclass]::[org]::[style]::[symbol]` (`[style]` could be replaced by e.g., `multiple` if the symbol applies to multiple styles)"
+    }
+   ],
+   "examples": [],
+   "references": [],
+   "metadata": {}
+  },
+  "/req/geopackage-styling/symbol-images": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 113,
+   "section": "Styling Requirements",
+   "description": "For defining symbols",
+   "parts": [
+    {
+     "text": "Images representing symbols SHALL be defined in a `gpkgext_symbol_images` table contains containing the following columns:",
+     "items": [
+      "`id`, a primary key",
+      "`symbol_id`, a foreign key to `gpkgext_symbols`",
+      "`content_id`, a foreign key to `gpkgext_symbol_content`",
+      "`width`, `height`, optional parameters that are required for sprites or for when there are multiple versions of the same image with different sizes",
+      "`offset_x`, `offset_y`, `pixel_ratio`, optional parameters for sprite information (NULL if the entire image is used)"
+     ],
+     "table": "gpkgext_symbol_images",
+     "columns": [
+      {
+       "names": [
+        "id"
+       ],
+       "text": "a primary key"
+      },
+      {
+       "names": [
+        "symbol_id"
+       ],
+       "text": "a foreign key to `gpkgext_symbols`"
+      },
+      {
+       "names": [
+        "content_id"
+       ],
+       "text": "a foreign key to `gpkgext_symbol_content`"
+      },
+      {
+       "names": [
+        "width",
+        "height"
+       ],
+       "text": "optional parameters that are required for sprites or for when there are multiple versions of the same image with different sizes"
+      },
+      {
+       "names": [
+        "offset_x",
+        "offset_y",
+        "pixel_ratio"
+       ],
+       "text": "optional parameters for sprite information (NULL if the entire image is used)"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_symbol_images` table",
+     "line": 124,
+     "sql": "CREATE TABLE gpkgext_symbol_images (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   symbol_id INTEGER NOT NULL REFERENCES gpkgext_symbols,\n   content_id INTEGER NOT NULL REFERENCES gpkgext_symbol_content,\n   width INTEGER,\n   height INTEGER,\n   offset_x INTEGER,\n   offset_y INTEGER,\n   pixel_ratio INTEGER\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_symbol_images": {
+       "columns": [
+        {
+         "name": "id",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 1
+        },
+        {
+         "name": "symbol_id",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "content_id",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "width",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "height",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "offset_x",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "offset_y",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "pixel_ratio",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [
+        {
+         "column": "content_id",
+         "table": "gpkgext_symbol_content",
+         "to": null
+        },
+        {
+         "column": "symbol_id",
+         "table": "gpkgext_symbols",
+         "to": null
+        }
+       ],
+       "unique": []
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "/req/geopackage-styling/symbol-content": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 148,
+   "section": "Styling Requirements",
+   "description": "For defining symbols",
+   "parts": [
+    {
+     "text": "The actual data for an image SHALL be encoded in a `gpkgext_symbol_content` table containing the following column:",
+     "items": [
+      "`id`, a primary key",
+      "`format`, the media type (formerly MIME type, e.g., `image/svg+xml` or `image/png`) of the symbol",
+      "`content`, the actual symbol BLOB",
+      "`uri`, a resolvable name to uniquely reference a specific content entry e.g., for use in Mapbox GL styles `sprite` property to reference a particular sprite sheet"
+     ],
+     "table": "gpkgext_symbol_content",
+     "columns": [
+      {
+       "names": [
+        "id"
+       ],
+       "text": "a primary key"
+      },
+      {
+       "names": [
+        "format"
+       ],
+       "text": "the media type (formerly MIME type, e.g., `image/svg+xml` or `image/png`) of the symbol"
+      },
+      {
+       "names": [
+        "content"
+       ],
+       "text": "the actual symbol BLOB"
+      },
+      {
+       "names": [
+        "uri"
+       ],
+       "text": "a resolvable name to uniquely reference a specific content entry e.g., for use in Mapbox GL styles `sprite` property to reference a particular sprite sheet"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_symbol_content` table",
+     "line": 158,
+     "sql": "CREATE TABLE gpkgext_symbol_content (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   format TEXT NOT NULL,\n   content BLOB NOT NULL,\n   uri TEXT NOT NULL\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_symbol_content": {
+       "columns": [
+        {
+         "name": "id",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 1
+        },
+        {
+         "name": "format",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "content",
+         "type": "BLOB",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "uri",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [],
+       "unique": []
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "/req/geopackage-styling/fonts": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 181,
+   "section": "Fonts Requirements",
+   "description": "For optionally including fonts",
+   "parts": [
+    {
+     "text": "If included, fonts required by styles SHALL be encoded in a `gpkgext_fonts` table containing the following column:",
+     "items": [
+      "`id`, a primary key",
+      "`name`, the name of the font",
+      "`font`, the TrueType or OpenType font as a BLOB,",
+      "`glyphs`, a BLOB consisting of a zipped protobuf ranges of signed distanced field glyphs (as returned by the https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]) with `{rangeLo-rangeHi}.pbf` filenames within the zip"
+     ],
+     "table": "gpkgext_fonts",
+     "columns": [
+      {
+       "names": [
+        "id"
+       ],
+       "text": "a primary key"
+      },
+      {
+       "names": [
+        "name"
+       ],
+       "text": "the name of the font"
+      },
+      {
+       "names": [
+        "font"
+       ],
+       "text": "the TrueType or OpenType font as a BLOB,"
+      },
+      {
+       "names": [
+        "glyphs"
+       ],
+       "text": "a BLOB consisting of a zipped protobuf ranges of signed distanced field glyphs (as returned by the https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]) with `{rangeLo-rangeHi}.pbf` filenames within the zip"
+      }
+     ]
+    },
+    {
+     "text": "At least `font` or `glyphs` SHALL be included in every entry"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_fonts` table",
+     "line": 192,
+     "sql": "CREATE TABLE gpkgext_fonts(\n   id INTEGER PRIMARY KEY,\n   name TEXT UNIQUE,\n   font BLOB,\n   glyphs BLOB\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_fonts": {
+       "columns": [
+        {
+         "name": "id",
+         "type": "INTEGER",
+         "notnull": false,
+         "default": null,
+         "pk": 1
+        },
+        {
+         "name": "name",
+         "type": "TEXT",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "font",
+         "type": "BLOB",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "glyphs",
+         "type": "BLOB",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [],
+       "unique": [
+        [
+         "name"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "/req/geopackage-styling/mapboxgl-style": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 228,
+   "section": "Mapbox GL Styling Specification Requirements",
+   "description": "For including MapboxGL style sheets",
+   "parts": [
+    {
+     "text": "Styling rules encode according to the MapboxGL style sheets SHALL be included in the `gpkgext_stylesheets` table."
+    },
+    {
+     "text": "The MapboxGL style sheet SHALL refer to a particular tileset by setting the `url` field of a `source` to the GeoDataClass of that tileset, as associated using a `GeoDataClass` type of semantic annotations (`/req/geopackage-styling/semantic-annotations`)."
+    }
+   ],
+   "examples": [],
+   "references": [
+    "/req/geopackage-styling/semantic-annotations"
+   ],
+   "metadata": {}
+  },
+  "https://www.opengis.net/geopackage-semantic/req": {
+   "document": "semantic-annotations",
+   "kind": "requirements-class",
+   "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+   "line": 8,
+   "section": "Semantic Annotations",
+   "description": null,
+   "parts": [],
+   "examples": [],
+   "references": [],
+   "metadata": {
+    "subject": [
+     "Data Product"
+    ],
+    "inherit": [
+     "http://www.geopackage.org/spec140/#extension_mechanism"
+    ]
+   },
+   "identifier_key": "label"
+  },
+  "/req/geopackage-semantic/semantic-annotations": {
+   "document": "semantic-annotations",
+   "kind": "requirement",
+   "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+   "line": 21,
+   "section": "Semantic Annotations Requirements",
+   "description": "For defining semantic annotations",
+   "parts": [
+    {
+     "text": "A semantic annotation SHALL be defined as an entry in a `gpkgext_semantic_annotations` table with the following columns",
+     "items": [
+      "`id`, a primary key",
+      "`type`, a semantically grounded type (category) for the annotation",
+      "`title`, a human-readable title for the annotation",
+      "`description`, an optional human-readable text description for the annotation",
+      "`uri`, the resolvable URI for the semantic concept"
+     ],
+     "table": "gpkgext_semantic_annotations",
+     "columns": [
+      {
+       "names": [
+        "id"
+       ],
+       "text": "a primary key"
+      },
+      {
+       "names": [
+        "type"
+       ],
+       "text": "a semantically grounded type (category) for the annotation"
+      },
+      {
+       "names": [
+        "title"
+       ],
+       "text": "a human-readable title for the annotation"
+      },
+      {
+       "names": [
+        "description"
+       ],
+       "text": "an optional human-readable text description for the annotation"
+      },
+      {
+       "names": [
+        "uri"
+       ],
+       "text": "the resolvable URI for the semantic concept"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_semantic_annotations` table",
+     "line": 32,
+     "sql": "CREATE TABLE gpkgext_semantic_annotations (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   type TEXT NOT NULL, title TEXT NOT NULL,\n   description TEXT,\n   uri TEXT\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_semantic_annotations": {
+       "columns": [
+        {
+         "name": "id",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 1
+        },
+        {
+         "name": "type",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "title",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "description",
+         "type": "TEXT",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "uri",
+         "type": "TEXT",
+         "notnull": false,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [],
+       "unique": []
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "/req/geopackage-semantic/sa-reference": {
+   "document": "semantic-annotations",
+   "kind": "requirement",
+   "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+   "line": 50,
+   "section": "Semantic Annotations Requirements",
+   "description": "For associating semantic annotations",
+   "parts": [
+    {
+     "text": "Associating a particular business object with a semantic annotation SHALL be done by adding an entry to a `gpkgext_sa_reference` table with the following columns:",
+     "items": [
+      "`table_name`, the name of the table containing the business object",
+      "`key_column_name`, the name of the integer column in the specified table that acts as a key; if no such column exists, `rowid` can be used",
+      "`key_value`, the value of the key column that uniquely identifies the row",
+      "`sa_id`, a foreign key to `gpkgext_semantic_annotations`"
+     ],
+     "table": "gpkgext_sa_reference",
+     "columns": [
+      {
+       "names": [
+        "table_name"
+       ],
+       "text": "the name of the table containing the business object"
+      },
+      {
+       "names": [
+        "key_column_name"
+       ],
+       "text": "the name of the integer column in the specified table that acts as a key; if no such column exists, `rowid` can be used"
+      },
+      {
+       "names": [
+        "key_value"
+       ],
+       "text": "the value of the key column that uniquely identifies the row"
+      },
+      {
+       "names": [
+        "sa_id"
+       ],
+       "text": "a foreign key to `gpkgext_semantic_annotations`"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating the `gpkgext_sa_reference` table",
+     "line": 60,
+     "sql": "CREATE TABLE gpkgext_sa_reference (\n   table_name TEXT NOT NULL,\n   key_column_name TEXT NOT NULL,\n   key_value INTEGER NOT NULL,\n   sa_id INTEGER NOT NULL REFERENCES gpkgext_semantic_annotations,\n   UNIQUE(table_name, key_column_name, key_value, sa_id)\n)",
+     "runs": true,
+     "tables": {
+      "gpkgext_sa_reference": {
+       "columns": [
+        {
+         "name": "table_name",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "key_column_name",
+         "type": "TEXT",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "key_value",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        },
+        {
+         "name": "sa_id",
+         "type": "INTEGER",
+         "notnull": true,
+         "default": null,
+         "pk": 0
+        }
+       ],
+       "foreign_keys": [
+        {
+         "column": "sa_id",
+         "table": "gpkgext_semantic_annotations",
+         "to": null
+        }
+       ],
+       "unique": [
+        [
+         "table_name",
+         "key_column_name",
+         "key_value",
+         "sa_id"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "references": [],
+   "metadata": {}
+  },
+  "https://www.opengis.net/spec/geopackage-semantic/1.0/conf/core": {
+   "document": "semantic-annotations",
+   "kind": "conformance-class",
+   "file": "spec/semantic-annotations/sections/aa-ats.adoc",
+   "line": 11,
+   "section": "Conformance Class Semantic Annotations GeoPackage Extension",
+   "description": null,
+   "parts": [],
+   "examples": [],
+   "references": [
+    "https://www.opengis.net/spec/geopackage-semantic/1.0/req/core",
+    "/conf/geopackage-semantic/extensions",
+    "/conf/geopackage-semantic/semantic-annotations",
+    "/conf/geopackage-semantic/sa-reference"
+   ],
+   "metadata": {
+    "target": [
+     "https://www.opengis.net/spec/geopackage-semantic/1.0/req/core"
+    ],
+    "classification": [
+     "Target Type:Data Product"
+    ],
+    "abstract-test": [
+     "/conf/geopackage-semantic/extensions",
+     "/conf/geopackage-semantic/semantic-annotations",
+     "/conf/geopackage-semantic/sa-reference"
+    ]
+   }
+  },
+  "/conf/geopackage-semantic/extensions": {
+   "document": "semantic-annotations",
+   "kind": "abstract-test",
+   "file": "spec/semantic-annotations/sections/aa-ats.adoc",
+   "line": 25,
+   "section": "Abstract Test for Requirement Extensions",
+   "description": null,
+   "parts": [],
+   "examples": [],
+   "references": [
+    "/req/geopackage-semantic/extensions"
+   ],
+   "metadata": {
+    "target": [
+     "/req/geopackage-semantic/extensions"
+    ],
+    "test-purpose": [
+     "Verify that the GeoPackage properly declare extended tables"
+    ],
+    "test-method": [
+     "*Given:* a GeoPackage conforming to the core GeoPackage standard +\n*When:* querying the content of the `gpkg_extensions` table +\n*Then:* +\n- assert that the relevant entries listed in <<extension_table>> are present, including an entry for every user data table making use of these extensions."
+    ]
+   }
+  },
+  "/conf/geopackage-semantic/semantic-annotations": {
+   "document": "semantic-annotations",
+   "kind": "abstract-test",
+   "file": "spec/semantic-annotations/sections/aa-ats.adoc",
+   "line": 44,
+   "section": "Abstract Test for Requirement Defining Semantic Annotations",
+   "description": null,
+   "parts": [],
+   "examples": [],
+   "references": [
+    "/req/geopackage-semantic/semantic-annotations"
+   ],
+   "metadata": {
+    "target": [
+     "/req/geopackage-semantic/semantic-annotations"
+    ],
+    "test-purpose": [
+     "Verify that the GeoPackage properly defines semantic annotations"
+    ],
+    "test-method": [
+     "*Given:* a GeoPackage conforming to the core GeoPackage standard declaring the use of semantic annotatins in its extensions +\n*When:* inspecting the `gpkgext_semantic_annotations` table +\n*Then:* +\n- assert that ... +"
+    ]
+   }
+  },
+  "/conf/geopackage-semantic/sa-reference": {
+   "document": "semantic-annotations",
+   "kind": "abstract-test",
+   "file": "spec/semantic-annotations/sections/aa-ats.adoc",
+   "line": 63,
+   "section": "Abstract Test for Requirement Referencing Semantic Annotations",
+   "description": null,
+   "parts": [],
+   "examples": [],
+   "references": [
+    "/req/geopackage-semantic/sa-reference"
+   ],
+   "metadata": {
+    "target": [
+     "/req/geopackage-semantic/sa-reference"
+    ],
+    "test-purpose": [
+     "Verify that the GeoPackage properly references semantic annotations"
+    ],
+    "test-method": [
+     "*Given:* a GeoPackage conforming to the core GeoPackage standard declaring the use of semantic annotatins in its extensions +\n*When:* inspecting the `gpkgext_sa_reference` table +\n*Then:* +\n- assert that ... +"
+    ]
+   }
+  }
+ },
+ "undefined_references": {
+  "/req/geopackage-styling/semantic-annotations": [
+   "/req/geopackage-styling/mapboxgl-style"
+  ],
+  "https://www.opengis.net/spec/geopackage-semantic/1.0/req/core": [
+   "https://www.opengis.net/spec/geopackage-semantic/1.0/conf/core"
+  ],
+  "/req/geopackage-semantic/extensions": [
+   "/conf/geopackage-semantic/extensions"
+  ]
+ },
+ "duplicate_identifiers": []
+}

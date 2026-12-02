@@ -1,0 +1,13 @@
+= GeoPackage Extension for Demonstration
+:comment: ### Document type
+:doctype: standard
+:edition: 0.9.0
+:status: swg-draft
+:docnumber: 99-999
+:external-id: https://www.opengis.net/is/geopackage-demo/1.0
+
+include::sections/06-demo.adoc[]
+
+// include::sections/unused.adoc[]
+
+include::sections/aa-ats.adoc[]

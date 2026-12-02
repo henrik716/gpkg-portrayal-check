@@ -1,0 +1,8 @@
+== Not included
+
+[requirement]
+====
+[%metadata]
+identifier:: /req/demo/from-unused-file
+part:: This file is not included by the main document and SHALL NOT be extracted.
+====

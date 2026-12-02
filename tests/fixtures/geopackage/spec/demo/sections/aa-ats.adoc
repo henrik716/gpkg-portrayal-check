@@ -1,0 +1,28 @@
+[appendix,obligation="normative"]
+== Abstract Test Suite
+
+[[conf_demo,/conf/demo]]
+[conformance_class]
+====
+[%metadata]
+identifier:: https://www.opengis.net/spec/geopackage-demo/1.0/conf/core
+target:: https://www.opengis.net/spec/geopackage-demo/1.0/req/core
+abstract-test:: /conf/demo/things
+====
+
+[[conf_demo_things,/conf/demo/things]]
+[abstract_test]
+====
+[%metadata]
+identifier:: /conf/demo/things
+target:: /req/demo/things
+test-purpose:: Verify that things are defined
+test-method::
++
+--
+*Given:* a GeoPackage +
+*When:* inspecting the `gpkgext_things` table +
+*Then:* +
+- assert that the table has the columns of `/req/demo/things`
+--
+====
