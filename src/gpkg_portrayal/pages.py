@@ -440,12 +440,15 @@ def requirements_page(data: Data) -> str:
         f'<a href="{REPO}">source and data</a> · <a href="{REPO}/blob/main/reports/findings.md">findings report</a>'
         "</p>"),
         *overview(data, reqs, open_findings),
-        ('<section class="card notyet"><h2>Not built yet</h2><ul>'
+        ('<section class="card notyet"><h2>Not built yet</h2><p class="note">What #697 still asks for:</p><ul>'
+        "<li>Requirements for the CartoSym-CSS, CartoSym-JSON and SLD/SE encodings, in place of the placeholders "
+        "in 24-050 clauses 6.3 to 6.5, which have one sentence each so far (#697 item 3).</li>"
+        "<li>Feedback from implementers on the complexity of the three symbol tables (#697 item 4).</li>"
+        '</ul><p class="note">What this work will add beyond #697:</p><ul>'
         "<li>Reference GeoPackages on real data, with one style in all four style sheet formats (CartoSym-CSS, "
-        "CartoSym-JSON, SLD/SE, Mapbox GL), read back out of the file and rendered (#697 item 3).</li>"
-        "<li>Requirements for the CartoSym-CSS, CartoSym-JSON and SLD/SE encodings (24-050 clauses 6.3 to 6.5, one "
-        "sentence each so far) and an abstract test suite for Annex A (#697 item 3).</li>"
-        "<li>A write-up for implementers of the three symbol tables (#697 item 4).</li>"
+        "CartoSym-JSON, SLD/SE, Mapbox GL), read back out of the file and rendered: evidence for item 3.</li>"
+        "<li>An abstract test suite for Annex A, which an OAB review will look for. Annex A holds only tests "
+        "carried over from 24-010, commented out.</li>"
         "</ul><p class=\"note\">Until then, the evidence on this page is the validator, its test cases and the "
         "code-sprint tables.</p></section>"),
         ('<div class="filters" role="group" aria-label="Show">'
