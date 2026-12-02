@@ -4,6 +4,8 @@ Tools and evidence for the requirements of the OGC GeoPackage Extension for Port
 
 The work follows the tasks in [opengeospatial/geopackage#697](https://github.com/opengeospatial/geopackage/issues/697): check a GeoPackage against each requirement by identifier, build the code-sprint examples and reference GeoPackages, and draft the missing style-encoding requirements and the abstract test suite. What this repository shows are proposals for the GeoPackage SWG, not decisions, and it is not a conformance test.
 
+The results are published at https://henrik716.github.io/gpkg-portrayal-check/: every requirement of 24-050 and 24-049 with what checks it, the test cases that break it, the findings on its text and the 24-010 results, and [a page on the 24-010 examples](https://henrik716.github.io/gpkg-portrayal-check/examples.html).
+
 ## Contents
 
 | Path | What it is |
@@ -22,6 +24,7 @@ The work follows the tasks in [opengeospatial/geopackage#697](https://github.com
 | `src/gpkg_portrayal/examples.py` | Builds an example, checks it, and sorts the results into evidence and results that rest on a stand-in, with the questions that would settle the latter. |
 | [`reports/24-010-examples.md`](reports/24-010-examples.md) | The report on the 24-010 examples (generated). |
 | `src/gpkg_portrayal/spec_examples.py` | Writes the informative annex "Implementation examples" (`sections/ab-implementations.adoc`) of 24-050 and 24-049 in the clone of the specification, from the same transcription: one table per database table, under the anchors the documents refer to, with each BLOB described by what the figure shows. |
+| `src/gpkg_portrayal/pages.py` | Writes the pages in `docs/`, which GitHub Pages serves: `index.html` (every requirement and how it is checked) and `examples.html` (the 24-010 examples). They are built from the snapshot, the findings, and the validator's results on the base GeoPackage, every case and the example, and hold no build date. |
 | `tests/` | Tests for the tools, run on small fixture documents rather than the live specification. |
 
 ## Use
@@ -38,7 +41,8 @@ uv run python -m gpkg_portrayal.build             # work/base.gpkg; --case cases
 uv run python -m gpkg_portrayal.build --example 24-010-compusult   # work/24-010-compusult.gpkg
 uv run python -m gpkg_portrayal.examples          # reports/24-010-examples.md
 uv run python -m gpkg_portrayal.spec_examples     # the annexes in ../geopackage; --check writes nothing
-uv run pytest                                     # also builds and checks every case
+uv run python -m gpkg_portrayal.pages             # docs/; --check writes nothing
+uv run pytest                                     # also builds and checks every case, and that docs/ is current
 ```
 
 The GDAL Python bindings are optional. Without them, GDAL's validator skips parsing geometry WKB and gridded-coverage tiles, and the validator reports that as not checked.
