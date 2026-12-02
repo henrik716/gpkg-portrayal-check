@@ -350,7 +350,18 @@ here = "/req/geopackage-styling/mapboxgl-style"
 
 [annex]
 title = "Implementation examples"
-intro = "The tables in this annex are from an RBT GeoPackage that Compusult's WES GeoPackager produced in the 2024 code sprint, as <<OGC24-010>> shows them in its Annex B. They predate this document: where they differ from its requirements, the requirements apply. A BLOB is described by what the figure shows of it and by its size."
+# intro opens each annex; blobs follows it in a document whose tables have a BLOB column. In [[spec_table]],
+# note is added to the caption, and about is a paragraph before the table.
+intro = "The tables in this annex are from a GeoPackage of Releasable Basemap Tiles (RBT) that Compusult's WES GeoPackager produced in the Releasable Basemap Tiles code sprint of March 2024, as <<OGC24-010>> shows them in its Annex B. They were made to the requirements as that report states them; where they differ from the requirements of this document, the requirements of this document apply."
+blobs = "A BLOB is described by what the figure shows of it and by its size."
+
+[[spec_table]]
+document = "styling"
+table = "gpkg_contents"
+anchor = "compusult-gpkg_contents"
+figure = "B.4"
+columns = ["table_name", "data_type", "identifier", "description", "last_change", "min_x", "min_y", "max_x", "max_y", "srs_id"]
+note = "two descriptions are cut off in the figure, marked …"
 
 [[spec_table]]
 document = "styling"
@@ -395,6 +406,22 @@ figure = "B.20"
 columns = ["id", "name", "font", "glyphs"]
 
 [[spec_table]]
+document = "styling"
+table = "gpkgext_semantic_annotations"
+anchor = "compusult-gpkgext_semantic_annotations"
+figure = "B.22"
+columns = ["id", "type", "title", "description", "uri"]
+
+[[spec_table]]
+document = "styling"
+table = "gpkgext_sa_reference"
+anchor = "compusult-gpkgext_sa_reference"
+figure = "B.23"
+columns = ["table_name", "key_column_name", "key_value", "sa_id"]
+excerpt = true
+about = "The rows of `gpkgext_sa_reference` refer to `gpkg_contents`, to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to the styles of this document (`gpkgext_styles`)."
+
+[[spec_table]]
 document = "semantic-annotations"
 table = "gpkgext_semantic_annotations"
 anchor = "compusult-gpkgext_semantic_annotations"
@@ -408,6 +435,7 @@ anchor = "compusult-gpkgext_sa_reference"
 figure = "B.23"
 columns = ["table_name", "key_column_name", "key_value", "sa_id"]
 excerpt = true
+about = "The rows of `gpkgext_sa_reference` refer to `gpkg_contents`, to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to the styles of OGC 24-050 (`gpkgext_styles`)."
 
 [blob."gpkgext_stylesheets.stylesheet"]
 kind = "JSON"

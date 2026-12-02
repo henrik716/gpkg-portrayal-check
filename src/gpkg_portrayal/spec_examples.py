@@ -2,9 +2,10 @@
 
 Usage: uv run python -m gpkg_portrayal.spec_examples [24-010-compusult] [--repo ../geopackage] [--check]
 
-Each document gets `sections/ab-implementations.adoc`: one AsciiDoc table per [[spec_table]] in example.toml,
-with the rows of the example GeoPackage that build.py makes from examples.sql, under the anchor the document
-refers to. A BLOB is written as what the figure shows of it ([blob] in example.toml), never as the placeholder
+Each document gets `sections/ab-implementations.adoc`: [annex] intro (and blobs, where a table has a BLOB
+column), then one AsciiDoc table per [[spec_table]] in example.toml, with the rows of the example GeoPackage that
+build.py makes from examples.sql, under the anchor the document refers to. A table's note goes into its caption,
+and its about into a paragraph before it. A BLOB is written as what the figure shows of it ([blob] in example.toml), never as the placeholder
 that stands in for it. With --check nothing is written, and the exit status is 1 if a file would change.
 """
 
@@ -59,7 +60,10 @@ def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
         rows.append([blob_text(meta, t, c, row_id) if isinstance(v, bytes) else cell(v)
                      for c, v in zip(columns, record[1:], strict=True)])
     shown = f"OGC 24-010, Figure {spec['figure']}" + (", an excerpt" if spec.get("excerpt") else "")
+    if spec.get("note"):
+        shown += f"; {spec['note']}"
     return [
+        *([spec["about"], ""] if spec.get("about") else []),
         f"[[{spec['anchor']}]]",
         f".`{t}` of an RBT GeoPackage produced by Compusult ({shown})",
         f'[cols="{widths([columns, *rows])}",options="header"]',
@@ -74,19 +78,24 @@ def annexes(name: str, snapshot: dict | None = None) -> dict[str, str]:
     """The annex of each document, keyed by document (the folder under spec/)."""
     folder = EXAMPLES / name
     meta = load_example(folder)
+    annex = meta["annex"]
+    with_blobs = {spec["document"] for spec in meta["spec_table"]
+                  if any(f"{spec['table']}.{c}" in meta.get("blob", {}) for c in spec["columns"])}
     out: dict[str, list[str]] = {}
     with tempfile.TemporaryDirectory() as tmp:
         gpkg = build_example(folder, Path(tmp) / f"{name}.gpkg", snapshot or load_snapshot())
         with closing(sqlite3.connect(gpkg)) as conn:
             for spec in meta["spec_table"]:
-                lines = out.setdefault(spec["document"], [
+                document = spec["document"]
+                intro = annex["intro"] + (f" {annex['blobs']}" if document in with_blobs and annex.get("blobs") else "")
+                lines = out.setdefault(document, [
                     f"// Generated from examples/{name} in {REPO} (gpkg_portrayal.spec_examples).",
                     "",
                     '[appendix,obligation="informative"]',
                     "[[annex-implementations]]",
-                    f"== {meta['annex']['title']}",
+                    f"== {annex['title']}",
                     "",
-                    meta["annex"]["intro"],
+                    intro,
                 ])
                 lines += ["", *table_adoc(conn, meta, spec)]
     return {document: "\n".join(lines) + "\n" for document, lines in out.items()}

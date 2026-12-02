@@ -42,6 +42,33 @@ def test_values_as_transcribed(annexes):
     assert semantic.count("|gpkgext_vt_layers |id |") == 14
 
 
+def test_intro(annexes):
+    for text in annexes.values():
+        assert "a GeoPackage of Releasable Basemap Tiles (RBT)" in text
+        assert "the requirements of this document apply" in text
+        assert "predate" not in text
+    # Only 24-050's tables have BLOB columns.
+    assert "A BLOB is described" in annexes["styling"]
+    assert "A BLOB is described" not in annexes["semantic-annotations"]
+
+
+def test_gpkg_contents(annexes):
+    styling = annexes["styling"]
+    assert "Figure B.4; two descriptions are cut off in the figure, marked …)" in styling
+    assert "|`table_name` |`data_type` |`identifier` |`description` |`last_change` |`min_x` |" in styling
+    assert "|hillshade3395 |tiles |hillshade |Hillshade generated with SRTM data courtesy of… |" in styling
+    assert "|-20037508.342789244 |-19994875.533921562 |20037508.342789244 |19994875.53392155 |3395" in styling
+    assert styling.index("[[compusult-gpkg_contents]]") < styling.index("[[compusult-gpkgext_styles]]")
+
+
+def test_semantic_annotations_in_both(annexes):
+    for document, styles in [("styling", "the styles of this document"), ("semantic-annotations", "the styles of OGC 24-050")]:
+        text = annexes[document]
+        assert "[[compusult-gpkgext_semantic_annotations]]" in text
+        assert (f"to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to {styles} (`gpkgext_styles`)."
+                "\n\n[[compusult-gpkgext_sa_reference]]") in text
+
+
 def test_cell():
     assert se.cell(None) == "_NULL_"
     assert se.cell(3) == "3"
