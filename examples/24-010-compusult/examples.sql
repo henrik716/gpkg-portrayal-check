@@ -132,7 +132,7 @@ INSERT INTO gpkgext_styles (id, style, description, uri) VALUES
 -- as the tile server served it (the input to Compusult's producer), with `owner`, `metadata` and the 146
 -- `layers` left out. Whether the producer stored it unchanged isn't shown. The other rows hold only `version`
 -- and `name`, with empty `sources` and `layers`.
--- Sizes in Figure B.14: 212126, 194721, 193959, 193872, 168770, 168698, 150219, 146855 bytes.
+-- The sizes the figure shows are in example.toml ([blob]).
 INSERT INTO gpkgext_stylesheets (id, style_id, format, stylesheet) VALUES
   (1, 1, 'mbstyle', CAST('{"version":8,"name":"RBT-TLM-OVERLAY-3395","sources":{},"layers":[]}' AS BLOB)),
   (2, 2, 'mbstyle', CAST('{"version":8,"name":"RBT-TLM-3DBLDG-3395","sources":{},"layers":[]}' AS BLOB)),
@@ -146,7 +146,7 @@ INSERT INTO gpkgext_stylesheets (id, style_id, format, stylesheet) VALUES
 -- === gpkgext_symbol_content: Figure B.16, all five rows; the sprite sheets are placeholders ===
 -- id, format and uri are as shown. Of the content the figure shows the size and that it starts with the PNG
 -- signature and an IHDR chunk; the pixel size isn't readable. Each sheet is a 1 x 1 transparent PNG here.
--- Sizes in Figure B.16: 27690, 27690, 137121, 137121, 137121 bytes.
+-- The sizes the figure shows are in example.toml ([blob]).
 INSERT INTO gpkgext_symbol_content (id, format, content, uri) VALUES
   (1, 'image/png', X'89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000B49444154789C6360000200000500017A5EAB3F0000000049454E44AE426082', 'https://tileserver-rbt-agc-dev.apps.kubic.dev.ngaxc.net/styles/RBT-TLM-SATELLITE-3395/sprite'),
   (2, 'image/png', X'89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000B49444154789C6360000200000500017A5EAB3F0000000049454E44AE426082', 'https://tileserver-rbt-agc-dev.apps.kubic.dev.ngaxc.net/styles/RBT-JOG-SATELLITE-3395/sprite'),
@@ -185,8 +185,7 @@ INSERT INTO gpkgext_symbol_images (id, symbol_id, content_id, width, height, off
 -- signature of a zip file; each is a zip holding one empty 0-255.pbf here. The three Noto fonts are shown
 -- as unprintable bytes followed by "ì½…"; 24-010 (B.1.2.2) says uploaded TrueType fonts "are gzipped before
 -- inserting", and each is a gzipped stub TrueType header here.
--- Sizes in Figure B.20: glyphs 117764, 128226, 115541, 124686, 112031, 44047, 138602, 123574, 134411,
--- 121473, 21184053, 20340265, 20300271 bytes; fonts (rows 11 to 13) 31551, 31544, 31578 bytes.
+-- The sizes the figure shows are in example.toml ([blob]).
 INSERT INTO gpkgext_fonts (id, name, font, glyphs) VALUES
   (1, 'NGATopo_Cn_bld', NULL, X'504B030414000000000000007A5800000000000000000000000009000000302D3235352E706266504B0102140014000000000000007A58000000000000000000000000090000000000000000000000800100000000302D3235352E706266504B0506000000000100010037000000270000000000'),
   (2, 'NGATopo_Cn_ita', NULL, X'504B030414000000000000007A5800000000000000000000000009000000302D3235352E706266504B0102140014000000000000007A58000000000000000000000000090000000000000000000000800100000000302D3235352E706266504B0506000000000100010037000000270000000000'),

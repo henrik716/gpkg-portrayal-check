@@ -202,6 +202,14 @@ def automatic_findings(snapshot: dict) -> list[Finding]:
                        summary=f"`{ref}` is referred to, but none of the documents read ({documents}) defines it.",
                        evidence=[f"Referred to by `{ident}`" for ident in by]))
 
+    for document, info in snapshot["documents"].items():
+        for target, where in info.get("undefined_xrefs", {}).items():
+            file = where[0].rsplit(":", 1)[0]
+            out.append(Finding(id=f"xref:{document}:{target}", category="missing", document=document, file=file,
+                               lines=[int(w.rsplit(":", 1)[1]) for w in where if w.startswith(file + ":")],
+                               summary=f"`<<{target}>>` refers to an anchor that the document doesn't define.",
+                               evidence=[f"At {w}" for w in where]))
+
     for ident, req in reqs.items():
         for i, example in enumerate(req["examples"], start=1):
             if not example["runs"]:

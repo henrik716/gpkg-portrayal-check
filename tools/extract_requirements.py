@@ -51,6 +51,8 @@ TABLE_MENTION = re.compile(r"`(\w+)`\s+table\b")
 REFERENCE = re.compile(r"(?:https?://[^\s`<>\[\]]+?)?/(?:req|rec|per|conf)/[\w./-]*\w")
 ATTRIBUTE = re.compile(r"^:([\w-]+):\s*(.*)$")
 INCLUDE = re.compile(r"^include::([^\[]+)\[.*\]$")
+ANCHOR = re.compile(r"\[\[\[?([A-Za-z_][\w:.-]*)(?:,[^\]]*)?\]\]")  # [[id]], [[id,label]], [[[bibitem,...]]]
+XREF = re.compile(r"<<([A-Za-z_][\w:.-]*)(?:,[^>]*)?>>")  # <<id>>, <<id,text>>
 
 Line = tuple[int, str]  # (line number in the file, text without trailing whitespace)
 
@@ -263,6 +265,20 @@ def parse_file(path: Path, rel: str) -> list[dict]:
     return blocks
 
 
+def undefined_xrefs(repo: Path, files: list[Path]) -> dict[str, list[str]]:
+    """Cross-references (`<<id>>`) in the document's files whose anchor none of its files defines, with where
+    each is made. Commented-out text doesn't count."""
+    anchors: set[str] = set()
+    xrefs: dict[str, list[str]] = {}
+    for f in files:
+        rel = f.relative_to(repo).as_posix()
+        for n, line in read_lines(f):
+            anchors.update(ANCHOR.findall(line))
+            for target in XREF.findall(line):
+                xrefs.setdefault(target, []).append(f"{rel}:{n}")
+    return {target: where for target, where in xrefs.items() if target not in anchors}
+
+
 def extract(repo: Path, specs: list[str]) -> dict:
     documents: dict[str, dict] = {}
     requirements: dict[str, dict] = {}
@@ -270,6 +286,7 @@ def extract(repo: Path, specs: list[str]) -> dict:
     for name in specs:
         info, files = read_document(repo / "spec" / name)
         info["files"] = [f.relative_to(repo).as_posix() for f in files]
+        info["undefined_xrefs"] = undefined_xrefs(repo, files)
         documents[name] = info
         for f in files:
             rel = f.relative_to(repo).as_posix()
@@ -340,6 +357,9 @@ def main(argv: list[str]) -> int:
                 print(f"example SQL of {ident} does not run: {example['error']}")
     for ref, by in snapshot["undefined_references"].items():
         print(f"referred to but not defined: {ref} (by {', '.join(by)})")
+    for name, info in snapshot["documents"].items():
+        for target, where in info["undefined_xrefs"].items():
+            print(f"{name}: <<{target}>> has no anchor ({', '.join(where)})")
     for dup in snapshot["duplicate_identifiers"]:
         print(f"defined twice: {dup['identifier']} ({dup['file']}:{dup['line']})")
     dirty = " (with uncommitted changes)" if snapshot["uncommitted_changes"] else ""

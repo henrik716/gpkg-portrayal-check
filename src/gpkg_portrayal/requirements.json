@@ -22,7 +22,8 @@
     "spec/styling/sections/aa-ats.adoc",
     "spec/styling/sections/ah-history.adoc",
     "spec/styling/sections/az-bibliography.adoc"
-   ]
+   ],
+   "undefined_xrefs": {}
   },
   "semantic-annotations": {
    "main": "24-049.adoc",
@@ -42,7 +43,12 @@
     "spec/semantic-annotations/sections/aa-ats.adoc",
     "spec/semantic-annotations/sections/ah-history.adoc",
     "spec/semantic-annotations/sections/az-bibliography.adoc"
-   ]
+   ],
+   "undefined_xrefs": {
+    "extension_table": [
+     "spec/semantic-annotations/sections/aa-ats.adoc:34"
+    ]
+   }
   }
  },
  "requirements": {

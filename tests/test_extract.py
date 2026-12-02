@@ -128,3 +128,16 @@ def test_references_and_undefined_ones(snapshot, reqs):
 ])
 def test_column_names(item, names, text):
     assert er.column_names(item) == (names, text)
+
+
+def test_undefined_xrefs(tmp_path):
+    (tmp_path / "a.adoc").write_text(
+        "[[table-a]]\n.A table\n\nSee <<table-a>> and <<table-b,the other one>> and <<OGC24-010>>.\n"
+        "// See <<commented-out>>\n", encoding="utf-8")
+    (tmp_path / "b.adoc").write_text("* [[[OGC24-010,OGC 24-010]]],\nAlso <<missing>>.\n", encoding="utf-8")
+    found = er.undefined_xrefs(tmp_path, [tmp_path / "a.adoc", tmp_path / "b.adoc"])
+    assert found == {"table-b": ["a.adoc:4"], "missing": ["b.adoc:2"]}
+
+
+def test_fixture_xrefs_resolve(snapshot):
+    assert snapshot["documents"]["demo"]["undefined_xrefs"] == {}

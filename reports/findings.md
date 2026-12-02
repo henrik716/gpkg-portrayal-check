@@ -9,7 +9,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 | contradiction | The text and the example SQL disagree, or the text disagrees with itself | 3 | 0 |
 | inconsistent | The document does the same thing differently in different places | 3 | 0 |
 | unstated | The example SQL decides something the text leaves open | 10 | 2 |
-| missing | A reference, test, declaration or definition the document needs is not there | 18 | 0 |
+| missing | A reference, test, declaration or definition the document needs is not there | 19 | 0 |
 | editorial | Wording, typos, and examples that don't run | 10 | 0 |
 
 ## OGC 24-050: GeoPackage Extension for Portrayal Information
@@ -130,6 +130,8 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **missing** · No requirement says which rows `gpkg_extensions` needs for this extension, or gives the extension a name. <sub>`extension-declaration/semantic-annotations`</sub>
 - **missing** · The `type` value `GeoDataClass`, which /mapboxgl-style in 24-050 depends on, appears only in a NOTE. 24-049 defines no values for `type`, and doesn't say how it is spelled (the validator compares it without regard to case). ([06-semantic-annotations.adoc:45](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/semantic-annotations/sections/06-semantic-annotations.adoc#L45)) <sub>`missing/geodataclass-type`</sub>
   - Text: “to a `GeoDataClass` `type` of semantic annotation”
+- **missing** · `<<extension_table>>` refers to an anchor that the document doesn't define. <sub>`xref:semantic-annotations:extension_table`</sub>
+  - At spec/semantic-annotations/sections/aa-ats.adoc:34
 
 ### [/req/geopackage-semantic/semantic-annotations](https://github.com/opengeospatial/geopackage/blob/2e39d1869a6a815a6ba8f066749490705a167454/spec/semantic-annotations/sections/06-semantic-annotations.adoc#L21): For defining semantic annotations
 

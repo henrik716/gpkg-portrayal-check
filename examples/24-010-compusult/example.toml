@@ -19,6 +19,14 @@
 #   question  optional: the question that would settle it
 #   note      optional: said with the result in the report
 #
+# [blob."<table>.<column>"]  what a figure shows of each BLOB, for the tables in the documents' annexes
+#   kind      what the content is, as far as the figure shows ("" if it doesn't)
+#   sizes     size in bytes, by row id
+#
+# [annex]  the informative annex "Implementation examples" written into each document (gpkg_portrayal.spec_examples)
+# [[spec_table]]  one table of it: document, table, anchor (as the document refers to it), figure, columns (in
+#   the figure's order), excerpt (optional: the figure shows only some rows)
+#
 # [[mapping]]  24-010 identifier -> the identifier in 24-050 or 24-049, or "" for none; then `about` says
 #              what it is about
 
@@ -337,3 +345,82 @@ here = "/req/geopackage-styling/fonts"
 [[mapping]]
 rbt = "/req/rbt/mapboxgl-style"
 here = "/req/geopackage-styling/mapboxgl-style"
+
+# --- the annexes of the documents ---
+
+[annex]
+title = "Implementation examples"
+intro = "The tables in this annex are from an RBT GeoPackage that Compusult's WES GeoPackager produced in the 2024 code sprint, as <<OGC24-010>> shows them in its Annex B. They predate this document: where they differ from its requirements, the requirements apply. A BLOB is described by what the figure shows of it and by its size."
+
+[[spec_table]]
+document = "styling"
+table = "gpkgext_styles"
+anchor = "compusult-gpkgext_styles"
+figure = "B.13"
+columns = ["id", "style", "description", "uri"]
+
+[[spec_table]]
+document = "styling"
+table = "gpkgext_stylesheets"
+anchor = "compusult-gpkgext_stylesheets"
+figure = "B.14"
+columns = ["id", "style_id", "format", "stylesheet"]
+
+[[spec_table]]
+document = "styling"
+table = "gpkgext_symbols"
+anchor = "compusult-gpkgext_symbols"
+figure = "B.18"
+columns = ["id", "symbol", "title", "description", "uri"]
+
+[[spec_table]]
+document = "styling"
+table = "gpkgext_symbol_images"
+anchor = "compusult-gpkgext_symbol_images"
+figure = "B.19"
+columns = ["id", "symbol_id", "content_id", "width", "height", "offset_x", "offset_y", "pixel_ratio"]
+
+[[spec_table]]
+document = "styling"
+table = "gpkgext_symbol_content"
+anchor = "compusult-gpkgext_symbol_content"
+figure = "B.16"
+columns = ["id", "format", "content", "uri"]
+
+[[spec_table]]
+document = "styling"
+table = "gpkgext_fonts"
+anchor = "compusult-gpkgext_fonts"
+figure = "B.20"
+columns = ["id", "name", "font", "glyphs"]
+
+[[spec_table]]
+document = "semantic-annotations"
+table = "gpkgext_semantic_annotations"
+anchor = "compusult-gpkgext_semantic_annotations"
+figure = "B.22"
+columns = ["id", "type", "title", "description", "uri"]
+
+[[spec_table]]
+document = "semantic-annotations"
+table = "gpkgext_sa_reference"
+anchor = "compusult-gpkgext_sa_reference"
+figure = "B.23"
+columns = ["table_name", "key_column_name", "key_value", "sa_id"]
+excerpt = true
+
+[blob."gpkgext_stylesheets.stylesheet"]
+kind = "JSON"
+sizes = { 1 = 212126, 2 = 194721, 3 = 193959, 4 = 193872, 5 = 168770, 6 = 168698, 7 = 150219, 8 = 146855 }
+
+[blob."gpkgext_symbol_content.content"]
+kind = "PNG"
+sizes = { 1 = 27690, 2 = 27690, 3 = 137121, 4 = 137121, 5 = 137121 }
+
+[blob."gpkgext_fonts.font"]
+kind = ""
+sizes = { 11 = 31551, 12 = 31544, 13 = 31578 }
+
+[blob."gpkgext_fonts.glyphs"]
+kind = "zip"
+sizes = { 1 = 117764, 2 = 128226, 3 = 115541, 4 = 124686, 5 = 112031, 6 = 44047, 7 = 138602, 8 = 123574, 9 = 134411, 10 = 121473, 11 = 21184053, 12 = 20340265, 13 = 20300271 }

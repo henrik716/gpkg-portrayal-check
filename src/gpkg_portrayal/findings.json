@@ -774,6 +774,24 @@
    "status": "open"
   },
   {
+   "id": "xref:semantic-annotations:extension_table",
+   "category": "missing",
+   "document": "semantic-annotations",
+   "summary": "`<<extension_table>>` refers to an anchor that the document doesn't define.",
+   "requirement": null,
+   "file": "spec/semantic-annotations/sections/aa-ats.adoc",
+   "lines": [
+    34
+   ],
+   "evidence": [
+    "At spec/semantic-annotations/sections/aa-ats.adoc:34"
+   ],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
    "id": "nullable/gpkgext_semantic_annotations/uri",
    "category": "unstated",
    "document": "semantic-annotations",

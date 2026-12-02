@@ -1,0 +1,63 @@
+"""Tests for gpkg_portrayal.spec_examples: the annexes written into the documents from the 24-010 example."""
+
+import pytest
+
+from gpkg_portrayal import spec_examples as se
+from gpkg_portrayal.build import EXAMPLES
+from gpkg_portrayal.examples import load_example
+
+
+@pytest.fixture(scope="module")
+def annexes() -> dict[str, str]:
+    return se.annexes("24-010-compusult")
+
+
+def test_one_annex_per_document(annexes):
+    assert set(annexes) == {"styling", "semantic-annotations"}
+    for text in annexes.values():
+        assert '[appendix,obligation="informative"]' in text
+        assert "<<OGC24-010>>" in text
+
+
+def test_every_table_under_its_anchor(annexes):
+    for spec in load_example(EXAMPLES / "24-010-compusult")["spec_table"]:
+        text = annexes[spec["document"]]
+        assert f"[[{spec['anchor']}]]\n.`{spec['table']}`" in text
+        assert f"Figure {spec['figure']}" in text
+
+
+def test_blobs_are_described_not_placeholders(annexes):
+    styling = annexes["styling"]
+    assert "|1 |image/png |BLOB (PNG, 27690 bytes) |" in styling
+    assert "|11 |NotoSansBold |BLOB (31551 bytes) |BLOB (zip, 21184053 bytes)" in styling
+    assert "|1 |NGATopo_Cn_bld |_NULL_ |BLOB (zip, 117764 bytes)" in styling
+    assert "PNG\r\n" not in styling and "PK" not in styling
+
+
+def test_values_as_transcribed(annexes):
+    styling, semantic = annexes["styling"], annexes["semantic-annotations"]
+    assert "|2 |dot-8 |dot-8 |_NULL_ |dot-8" in styling  # B.18: uri is the symbol's name
+    assert "|`+http://www.opengis.net/def/geodataclass/NSG/0/rbt-imagery+`" in semantic
+    assert "Figure B.23, an excerpt" in semantic
+    assert semantic.count("|gpkgext_vt_layers |id |") == 14
+
+
+def test_cell():
+    assert se.cell(None) == "_NULL_"
+    assert se.cell(3) == "3"
+    assert se.cell("a|b") == "a\\|b"
+    assert se.cell("https://example.org/x") == "`+https://example.org/x+`"
+
+
+def test_undescribed_blob():
+    with pytest.raises(ValueError, match="doesn't describe"):
+        se.blob_text({"blob": {}}, "gpkgext_fonts", "font", 1)
+
+
+def test_check(tmp_path):
+    (tmp_path / "spec" / "styling" / "sections").mkdir(parents=True)
+    (tmp_path / "spec" / "semantic-annotations" / "sections").mkdir(parents=True)
+    assert se.main(["--repo", str(tmp_path), "--check"]) == 1
+    assert not (tmp_path / "spec" / "styling" / se.ANNEX).exists()
+    assert se.main(["--repo", str(tmp_path)]) == 0
+    assert se.main(["--repo", str(tmp_path), "--check"]) == 0
