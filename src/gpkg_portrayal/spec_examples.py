@@ -1,11 +1,12 @@
-"""Write the informative annex "Implementation examples" of 24-050 and 24-049 from an example's transcription.
+"""Write the example tables of 24-050 and 24-049, one file per table, from an example's transcription.
 
 Usage: uv run python -m gpkg_portrayal.spec_examples [24-010-compusult] [--repo ../geopackage] [--check]
 
-Each document gets `sections/ab-implementations.adoc`: [annex] intro (and blobs, where a table has a BLOB
-column), then one AsciiDoc table per [[spec_table]] in example.toml, with the rows of the example GeoPackage that
-build.py makes from examples.sql, under the anchor the document refers to. A table's note goes into its caption,
-and its about into a paragraph before it. A BLOB is written as what the figure shows of it ([blob] in example.toml), never as the placeholder
+Each [[spec_table]] in example.toml becomes `sections/examples/<table>.adoc` in its document: an AsciiDoc table
+with the rows of the example GeoPackage that build.py makes from examples.sql, under the anchor the document
+refers to. The clause files include each file next to its table's requirement. A table's note goes into its
+caption, and its about into a paragraph before it. A BLOB is written as what the figure shows of it ([blob] in
+example.toml, or blob.<column> of the [[spec_table]] where the example replaces it), never as the placeholder
 that stands in for it. With --check nothing is written, and the exit status is 1 if a file would change.
 """
 
@@ -23,17 +24,17 @@ from gpkg_portrayal.build import EXAMPLES, ROOT, build_example
 from gpkg_portrayal.examples import load_example
 from gpkg_portrayal.spec_model import load_snapshot
 
-ANNEX = "sections/ab-implementations.adoc"
+FOLDER = "sections/examples"
 REPO = "henrik716/gpkg-portrayal-check"
 
 
-def blob_text(meta: dict, table: str, column: str, row_id) -> str:
-    described = meta.get("blob", {}).get(f"{table}.{column}")
-    size = (described or {}).get("sizes", {}).get(str(row_id))
-    if size is None:
-        raise ValueError(f"{table}.{column}, row {row_id}: a BLOB that [blob] in example.toml doesn't describe")
-    kind = described.get("kind", "")
-    return f"BLOB ({kind}, {size} bytes)" if kind else f"BLOB ({size} bytes)"
+def blob_text(meta: dict, table: str, column: str, row_id, replaced: dict | None = None) -> str:
+    for described in ((replaced or {}).get(column) or {}, meta.get("blob", {}).get(f"{table}.{column}") or {}):
+        size = described.get("sizes", {}).get(str(row_id))
+        if size is not None:
+            kind = described.get("kind", "")
+            return f"BLOB ({kind}, {size} bytes)" if kind else f"BLOB ({size} bytes)"
+    raise ValueError(f"{table}.{column}, row {row_id}: a BLOB that [blob] in example.toml doesn't describe")
 
 
 def cell(value) -> str:
@@ -57,9 +58,9 @@ def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
     rows = []
     for record in conn.execute(f'SELECT rowid, {names} FROM "{t}" ORDER BY rowid'):
         row_id = record[columns.index("id") + 1] if "id" in columns else record[0]
-        rows.append([blob_text(meta, t, c, row_id) if isinstance(v, bytes) else cell(v)
+        rows.append([blob_text(meta, t, c, row_id, spec.get("blob")) if isinstance(v, bytes) else cell(v)
                      for c, v in zip(columns, record[1:], strict=True)])
-    shown = f"OGC 24-010, Figure {spec['figure']}" + (", an excerpt" if spec.get("excerpt") else "")
+    shown = f"<<OGC24-010>>, Figure {spec['figure']}" + (", an excerpt" if spec.get("excerpt") else "")
     if spec.get("note"):
         shown += f"; {spec['note']}"
     return [
@@ -74,31 +75,22 @@ def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
     ]
 
 
-def annexes(name: str, snapshot: dict | None = None) -> dict[str, str]:
-    """The annex of each document, keyed by document (the folder under spec/)."""
+def examples(name: str, snapshot: dict | None = None) -> dict[str, str]:
+    """The text of each example file, keyed by its path under spec/ (document/sections/examples/table.adoc)."""
     folder = EXAMPLES / name
     meta = load_example(folder)
-    annex = meta["annex"]
-    with_blobs = {spec["document"] for spec in meta["spec_table"]
-                  if any(f"{spec['table']}.{c}" in meta.get("blob", {}) for c in spec["columns"])}
-    out: dict[str, list[str]] = {}
+    out: dict[str, str] = {}
     with tempfile.TemporaryDirectory() as tmp:
         gpkg = build_example(folder, Path(tmp) / f"{name}.gpkg", snapshot or load_snapshot())
         with closing(sqlite3.connect(gpkg)) as conn:
             for spec in meta["spec_table"]:
-                document = spec["document"]
-                intro = annex["intro"] + (f" {annex['blobs']}" if document in with_blobs and annex.get("blobs") else "")
-                lines = out.setdefault(document, [
-                    f"// Generated from examples/{name} in {REPO} (gpkg_portrayal.spec_examples).",
-                    "",
-                    '[appendix,obligation="informative"]',
-                    "[[annex-implementations]]",
-                    f"== {annex['title']}",
-                    "",
-                    intro,
-                ])
-                lines += ["", *table_adoc(conn, meta, spec)]
-    return {document: "\n".join(lines) + "\n" for document, lines in out.items()}
+                path = f"{spec['document']}/{FOLDER}/{spec['table']}.adoc"
+                if path in out:
+                    raise ValueError(f"two [[spec_table]] entries write {path}")
+                lines = [f"// Generated from examples/{name} in {REPO} (gpkg_portrayal.spec_examples).",
+                         "", *table_adoc(conn, meta, spec)]
+                out[path] = "\n".join(lines) + "\n"
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -111,8 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")
     changed = []
-    for document, text in annexes(args.example).items():
-        path = args.repo / "spec" / document / ANNEX
+    for relative, text in examples(args.example).items():
+        path = args.repo / "spec" / relative
         if path.is_file() and path.read_text(encoding="utf-8").replace("\r\n", "\n") == text:
             print(f"unchanged: {path}")
             continue
@@ -120,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             print(f"would change: {path}")
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="\n")
             print(f"wrote: {path}")
     return 1 if args.check and changed else 0

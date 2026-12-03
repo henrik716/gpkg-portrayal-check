@@ -19,13 +19,15 @@
 #   question  optional: the question that would settle it
 #   note      optional: said with the result in the report
 #
-# [blob."<table>.<column>"]  what a figure shows of each BLOB, for the tables in the documents' annexes
+# [blob."<table>.<column>"]  what a figure shows of each BLOB, for the example tables in the documents
 #   kind      what the content is, as far as the figure shows ("" if it doesn't)
 #   sizes     size in bytes, by row id
 #
-# [annex]  the informative annex "Implementation examples" written into each document (gpkg_portrayal.spec_examples)
-# [[spec_table]]  one table of it: document, table, anchor (as the document refers to it), figure, columns (in
-#   the figure's order), excerpt (optional: the figure shows only some rows)
+# [[spec_table]]  one example table written into a document, next to its table's requirement
+#   (gpkg_portrayal.spec_examples): document, table, anchor (as the document refers to it), figure, columns (in
+#   the figure's order), excerpt (optional: the figure shows only some rows), note (optional: added to the
+#   caption), about (optional: a paragraph before the table), blob.<column> (optional: kind and sizes that
+#   replace what the figure shows of a BLOB column, said in the note)
 #
 # [[mapping]]  24-010 identifier -> the identifier in 24-050 or 24-049, or "" for none; then `about` says
 #              what it is about
@@ -346,14 +348,7 @@ here = "/req/geopackage-styling/fonts"
 rbt = "/req/rbt/mapboxgl-style"
 here = "/req/geopackage-styling/mapboxgl-style"
 
-# --- the annexes of the documents ---
-
-[annex]
-title = "Implementation examples"
-# intro opens each annex; blobs follows it in a document whose tables have a BLOB column. In [[spec_table]],
-# note is added to the caption, and about is a paragraph before the table.
-intro = "The tables in this annex are from a GeoPackage of Releasable Basemap Tiles (RBT) that Compusult's WES GeoPackager produced in the Releasable Basemap Tiles code sprint of March 2024, as <<OGC24-010>> shows them in its Annex B. They were made to the requirements as that report states them; where they differ from the requirements of this document, the requirements of this document apply."
-blobs = "A BLOB is described by what the figure shows of it and by its size."
+# --- the example tables in the documents ---
 
 [[spec_table]]
 document = "styling"
@@ -404,6 +399,12 @@ table = "gpkgext_fonts"
 anchor = "compusult-gpkgext_fonts"
 figure = "B.20"
 columns = ["id", "name", "font", "glyphs"]
+note = "the `font` BLOBs of rows 11 to 13 are the TrueType files of Noto Sans 2.015 in place of those in the figure"
+# Jérôme on #698 (2026-12-03): show a properly encoded font rather than what the figure holds. Sizes of
+# NotoSans-Bold/-Italic/-Regular.ttf, hinted, from notofonts/notofonts.github.io (fonts/NotoSans/hinted/ttf).
+[spec_table.blob.font]
+kind = "TrueType"
+sizes = { 11 = 631484, 12 = 639124, 13 = 621572 }
 
 [[spec_table]]
 document = "styling"

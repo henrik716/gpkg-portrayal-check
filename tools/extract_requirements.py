@@ -3,8 +3,8 @@
 Usage: uv run tools/extract_requirements.py [path to opengeospatial/geopackage] [--spec NAME ...]
 
 For each document under spec/<NAME>/ (by default styling and semantic-annotations), this follows the
-include:: lines of the main document, skips commented-out text, and reads the requirement, recommendation,
-permission, requirements-class, conformance-class and abstract-test blocks. It writes
+include:: lines of the main document and of the files it includes, skips commented-out text, and reads the
+requirement, recommendation, permission, requirements-class, conformance-class and abstract-test blocks. It writes
 src/gpkg_portrayal/requirements.json: for each identifier, its file, line, section, the `part::` texts with
 the table columns their bullet lists name, the example SQL that follows it (run in an in-memory SQLite
 database, with the tables and columns that result), and the identifiers it refers to. Identifiers that
@@ -82,6 +82,22 @@ def read_lines(path: Path) -> list[Line]:
     return out
 
 
+def included_files(parent: Path, target: str) -> list[Path]:
+    """The file an include:: line names (relative to the file it's in), then the files that one includes, and so on.
+
+    A nested file is read as a file of its own, after the one that includes it, not in its place: enough for the
+    anchors it holds (such as the example tables in sections/examples/), not for requirements inside it."""
+    included = parent.parent / target
+    if not included.is_file():
+        print(f"warning: {parent.name} includes {target}, which does not exist", file=sys.stderr)
+        return []
+    files = [included]
+    for _, line in read_lines(included):
+        if m := INCLUDE.match(line):
+            files += included_files(included, m[1])
+    return files
+
+
 def read_document(spec_dir: Path) -> tuple[dict, list[Path]]:
     """The main document's title and attributes, and the files it includes (in order, commented ones left out)."""
     mains = [p for p in sorted(spec_dir.glob("*.adoc")) if ":docnumber:" in p.read_text(encoding="utf-8-sig")]
@@ -95,11 +111,7 @@ def read_document(spec_dir: Path) -> tuple[dict, list[Path]]:
         elif m := ATTRIBUTE.match(line):
             attributes[m[1]] = m[2].strip()
         elif m := INCLUDE.match(line):
-            included = main.parent / m[1]
-            if included.is_file():
-                files.append(included)
-            else:
-                print(f"warning: {main.name} includes {m[1]}, which does not exist", file=sys.stderr)
+            files += included_files(main, m[1])
     info = {
         "main": main.name,
         "title": title,

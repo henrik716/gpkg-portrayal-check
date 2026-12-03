@@ -1,4 +1,4 @@
-"""Tests for gpkg_portrayal.spec_examples: the annexes written into the documents from the 24-010 example."""
+"""Tests for gpkg_portrayal.spec_examples: the example tables written into the documents from the 24-010 example."""
 
 import pytest
 
@@ -8,63 +8,72 @@ from gpkg_portrayal.examples import load_example
 
 
 @pytest.fixture(scope="module")
-def annexes() -> dict[str, str]:
-    return se.annexes("24-010-compusult")
+def files() -> dict[str, str]:
+    return se.examples("24-010-compusult")
 
 
-def test_one_annex_per_document(annexes):
-    assert set(annexes) == {"styling", "semantic-annotations"}
-    for text in annexes.values():
-        assert '[appendix,obligation="informative"]' in text
-        assert "<<OGC24-010>>" in text
+def styling(files, table: str) -> str:
+    return files[f"styling/sections/examples/{table}.adoc"]
 
 
-def test_every_table_under_its_anchor(annexes):
+def test_one_file_per_table(files):
+    specs = load_example(EXAMPLES / "24-010-compusult")["spec_table"]
+    assert set(files) == {f"{s['document']}/sections/examples/{s['table']}.adoc" for s in specs}
+    assert "semantic-annotations/sections/examples/gpkgext_sa_reference.adoc" in files
+    for text in files.values():
+        assert text.startswith("// Generated from examples/24-010-compusult in henrik716/gpkg-portrayal-check")
+        assert "[appendix" not in text and "== " not in text  # a table, not an annex or a section
+
+
+def test_every_table_under_its_anchor(files):
     for spec in load_example(EXAMPLES / "24-010-compusult")["spec_table"]:
-        text = annexes[spec["document"]]
-        assert f"[[{spec['anchor']}]]\n.`{spec['table']}`" in text
-        assert f"Figure {spec['figure']}" in text
+        text = files[f"{spec['document']}/sections/examples/{spec['table']}.adoc"]
+        assert f"[[{spec['anchor']}]]\n.`{spec['table']}` of an RBT GeoPackage produced by Compusult" in text
+        assert f"(<<OGC24-010>>, Figure {spec['figure']}" in text
 
 
-def test_blobs_are_described_not_placeholders(annexes):
-    styling = annexes["styling"]
-    assert "|1 |image/png |BLOB (PNG, 27690 bytes) |" in styling
-    assert "|11 |NotoSansBold |BLOB (31551 bytes) |BLOB (zip, 21184053 bytes)" in styling
-    assert "|1 |NGATopo_Cn_bld |_NULL_ |BLOB (zip, 117764 bytes)" in styling
-    assert "PNG\r\n" not in styling and "PK" not in styling
+def test_blobs_are_described_not_placeholders(files):
+    assert "|1 |image/png |BLOB (PNG, 27690 bytes) |" in styling(files, "gpkgext_symbol_content")
+    fonts = styling(files, "gpkgext_fonts")
+    assert "|1 |NGATopo_Cn_bld |_NULL_ |BLOB (zip, 117764 bytes)" in fonts
+    for text in files.values():
+        assert "PNG\r\n" not in text and "PK" not in text
 
 
-def test_values_as_transcribed(annexes):
-    styling, semantic = annexes["styling"], annexes["semantic-annotations"]
-    assert "|2 |dot-8 |dot-8 |_NULL_ |dot-8" in styling  # B.18: uri is the symbol's name
+def test_fonts_replaced_by_noto_sans(files):
+    fonts = styling(files, "gpkgext_fonts")
+    assert "|11 |NotoSansBold |BLOB (TrueType, 631484 bytes) |BLOB (zip, 21184053 bytes)" in fonts
+    assert "|13 |NotoSansRegular |BLOB (TrueType, 621572 bytes) |" in fonts
+    assert "Figure B.20; the `font` BLOBs of rows 11 to 13 are the TrueType files of Noto Sans 2.015" in fonts
+    assert "31551" not in fonts and "HTML" not in fonts and "gzip" not in fonts
+
+
+def test_values_as_transcribed(files):
+    assert "|2 |dot-8 |dot-8 |_NULL_ |dot-8" in styling(files, "gpkgext_symbols")  # B.18: uri is the symbol's name
+    semantic = files["semantic-annotations/sections/examples/gpkgext_semantic_annotations.adoc"]
     assert "|`+http://www.opengis.net/def/geodataclass/NSG/0/rbt-imagery+`" in semantic
-    assert "Figure B.23, an excerpt" in semantic
-    assert semantic.count("|gpkgext_vt_layers |id |") == 14
+    sa = files["semantic-annotations/sections/examples/gpkgext_sa_reference.adoc"]
+    assert "Figure B.23, an excerpt" in sa
+    assert sa.count("|gpkgext_vt_layers |id |") == 14
 
 
-def test_intro(annexes):
-    for text in annexes.values():
-        assert "a GeoPackage of Releasable Basemap Tiles (RBT)" in text
-        assert "the requirements of this document apply" in text
-        assert "predate" not in text
-    # Only 24-050's tables have BLOB columns.
-    assert "A BLOB is described" in annexes["styling"]
-    assert "A BLOB is described" not in annexes["semantic-annotations"]
+def test_no_disclaimer(files):
+    for text in files.values():
+        assert "requirements of this document apply" not in text
+        assert "annex" not in text
 
 
-def test_gpkg_contents(annexes):
-    styling = annexes["styling"]
-    assert "Figure B.4; two descriptions are cut off in the figure, marked …)" in styling
-    assert "|`table_name` |`data_type` |`identifier` |`description` |`last_change` |`min_x` |" in styling
-    assert "|hillshade3395 |tiles |hillshade |Hillshade generated with SRTM data courtesy of… |" in styling
-    assert "|-20037508.342789244 |-19994875.533921562 |20037508.342789244 |19994875.53392155 |3395" in styling
-    assert styling.index("[[compusult-gpkg_contents]]") < styling.index("[[compusult-gpkgext_styles]]")
+def test_gpkg_contents(files):
+    text = styling(files, "gpkg_contents")
+    assert "Figure B.4; two descriptions are cut off in the figure, marked …)" in text
+    assert "|`table_name` |`data_type` |`identifier` |`description` |`last_change` |`min_x` |" in text
+    assert "|hillshade3395 |tiles |hillshade |Hillshade generated with SRTM data courtesy of… |" in text
+    assert "|-20037508.342789244 |-19994875.533921562 |20037508.342789244 |19994875.53392155 |3395" in text
 
 
-def test_semantic_annotations_in_both(annexes):
+def test_sa_reference_about(files):
     for document, styles in [("styling", "the styles of this document"), ("semantic-annotations", "the styles of OGC 24-050")]:
-        text = annexes[document]
-        assert "[[compusult-gpkgext_semantic_annotations]]" in text
+        text = files[f"{document}/sections/examples/gpkgext_sa_reference.adoc"]
         assert (f"to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to {styles} (`gpkgext_styles`)."
                 "\n\n[[compusult-gpkgext_sa_reference]]") in text
 
@@ -76,15 +85,19 @@ def test_cell():
     assert se.cell("https://example.org/x") == "`+https://example.org/x+`"
 
 
-def test_undescribed_blob():
+def test_blob_text():
+    meta = {"blob": {"t.c": {"kind": "", "sizes": {"1": 10, "2": 20}}}}
+    assert se.blob_text(meta, "t", "c", 1) == "BLOB (10 bytes)"
+    replaced = {"c": {"kind": "TrueType", "sizes": {"1": 99}}}
+    assert se.blob_text(meta, "t", "c", 1, replaced) == "BLOB (TrueType, 99 bytes)"
+    assert se.blob_text(meta, "t", "c", 2, replaced) == "BLOB (20 bytes)"  # a row the replacement doesn't cover
     with pytest.raises(ValueError, match="doesn't describe"):
         se.blob_text({"blob": {}}, "gpkgext_fonts", "font", 1)
 
 
 def test_check(tmp_path):
-    (tmp_path / "spec" / "styling" / "sections").mkdir(parents=True)
-    (tmp_path / "spec" / "semantic-annotations" / "sections").mkdir(parents=True)
     assert se.main(["--repo", str(tmp_path), "--check"]) == 1
-    assert not (tmp_path / "spec" / "styling" / se.ANNEX).exists()
+    assert not (tmp_path / "spec" / "styling" / se.FOLDER).exists()
     assert se.main(["--repo", str(tmp_path)]) == 0
+    assert (tmp_path / "spec" / "styling" / se.FOLDER / "gpkgext_fonts.adoc").is_file()
     assert se.main(["--repo", str(tmp_path), "--check"]) == 0
