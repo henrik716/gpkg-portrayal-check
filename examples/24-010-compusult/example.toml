@@ -29,6 +29,9 @@
 #   caption), about (optional: a paragraph before the table), blob.<column> (optional: kind and sizes that
 #   replace what the figure shows of a BLOB column, said in the note)
 #
+# [[described]]  a GeoPackage on this machine that can't be shared, read by `gpkg_portrayal.describe` into a
+#   Markdown file of this folder that `include` lists: gpkg (path in the repository, git-ignored), out, intro
+#
 # [[mapping]]  24-010 identifier -> the identifier in 24-050 or 24-049, or "" for none; then `about` says
 #              what it is about
 
@@ -38,7 +41,8 @@ producer = "Compusult's WES GeoPackager"
 figures = "B.4, B.5, B.6, B.11, B.13 to B.24"
 transcribed_by = "Claude, from the figure images of the HTML edition, 2026-12-02"
 report = "reports/24-010-examples.md"
-include = [["A second producer: Tech Maven's script, described", "tech-maven.md"]]
+include = [["A second producer: Tech Maven's script, described", "tech-maven.md"],
+           ["The same run's Europe export: RBT_Europe.gpkg, read", "rbt-europe.md"]]
 structure = "The figures show data, not DDL, so the tables of 24-050 and 24-049 are made with the example SQL of those documents. The column names in each figure match that SQL (B.18 shows the columns of `gpkgext_symbols` in another order; B.23 has no header row). Results about what the DDL declares, such as primary keys and column types, rest on that SQL rather than on Compusult's tables."
 highlights = [
   "`gpkgext_symbols.uri` holds the symbol's name, such as `dot-8` (B.18). That isn't a URI, and 24-050 calls `uri` \"a resolvable URI\". Tech Maven's script does the same, so both producers read the column as a name (finding `contradiction/resolvable-uri`; see also /rec/geopackage-styling/symbol-uris).",
@@ -453,3 +457,10 @@ sizes = { 11 = 31551, 12 = 31544, 13 = 31578 }
 [blob."gpkgext_fonts.glyphs"]
 kind = "zip"
 sizes = { 1 = 117764, 2 = 128226, 3 = 115541, 4 = 124686, 5 = 112031, 6 = 44047, 7 = 138602, 8 = 123574, 9 = 134411, 10 = 121473, 11 = 21184053, 12 = 20340265, 13 = 20300271 }
+
+# --- GeoPackages read but not shared ---
+
+[[described]]
+gpkg = "data/RBT_Europe.gpkg"
+out = "rbt-europe.md"
+intro = "On 2026-12-03 Jérôme St-Louis (Ecere) shared `RBT_Europe.gpkg`, a 10 GB GeoPackage from the sprint, and agreed to its results being shown here ([#697](https://github.com/opengeospatial/geopackage/issues/697)). Its style URIs are paths in Compusult's WES, its `gpkg_contents` rows are dated about 12 minutes after those in Figure B.4, and its BLOBs have the sizes the figures show, so it is a Europe export from the same run as the figures, with fewer styles. The file isn't in this repository. This section shows its portrayal rows and what its BLOBs hold, so the stand-ins and questions above can be read against the real thing."
