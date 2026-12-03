@@ -25,6 +25,7 @@ The results are published at https://henrik716.github.io/gpkg-portrayal-check/: 
 | `src/gpkg_portrayal/examples.py` | Builds an example, checks it, and sorts the results into evidence and results that rest on a stand-in, with the questions that would settle the latter. |
 | [`reports/24-010-examples.md`](reports/24-010-examples.md) | The report on the 24-010 examples (generated). |
 | `src/gpkg_portrayal/spec_examples.py` | Writes the example tables of 24-050 and 24-049 in the clone of the specification, from the same transcription: one file per database table (`sections/examples/<table>.adoc`), which the clause files include next to the table's requirement, under the anchors the documents refer to, with each BLOB described by what the figure shows. |
+| `tools/symbol_model.py` | Tries the symbol model proposed on [#697](https://github.com/opengeospatial/geopackage/issues/697) (unique symbol URIs, symbols linked to styles through `Style` semantic annotations, a lookup rule) on `RBT_Europe.gpkg`: rewrites its symbol tables in two variants in `work/` and resolves every symbol name its style sheets ask for. A proposal, not a decision of the SWG. |
 | `src/gpkg_portrayal/pages.py` | Writes the pages in `docs/`, which GitHub Pages serves: `index.html` (every requirement and how it is checked) and `examples.html` (the 24-010 examples). They are built from the snapshot, the findings, and the validator's results on the base GeoPackage, every case and the example, and hold no build date. |
 | `src/gpkg_portrayal/visuals.py` | The figures on the pages, as inline SVG and HTML: the tables of the two documents and their references, every requirement at a glance, the findings by category, the 24-010 results by outcome, and what the example's semantic annotations tie together. |
 | `tests/` | Tests for the tools, run on small fixture documents rather than the live specification. |
@@ -43,6 +44,7 @@ uv run python -m gpkg_portrayal.build             # work/base.gpkg; --case cases
 uv run python -m gpkg_portrayal.build --example 24-010-compusult   # work/24-010-compusult.gpkg
 uv run python -m gpkg_portrayal.examples          # reports/24-010-examples.md
 uv run python -m gpkg_portrayal.describe          # examples/24-010-compusult/rbt-europe.md, if data/RBT_Europe.gpkg is here
+uv run tools/symbol_model.py                      # the #697 symbol model on data/RBT_Europe.gpkg; models in work/
 uv run python -m gpkg_portrayal.spec_examples     # the example tables in ../geopackage; --check writes nothing
 uv run python -m gpkg_portrayal.pages             # docs/; --check writes nothing
 uv run pytest                                     # also builds and checks every case, and that docs/ is current
