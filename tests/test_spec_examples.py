@@ -51,10 +51,25 @@ def test_fonts_replaced_by_noto_sans(files):
 def test_values_as_transcribed(files):
     assert "|2 |dot-8 |dot-8 |_NULL_ |dot-8" in styling(files, "gpkgext_symbols")  # B.18: uri is the symbol's name
     semantic = files["semantic-annotations/sections/examples/gpkgext_semantic_annotations.adoc"]
-    assert "|`+http://www.opengis.net/def/geodataclass/NSG/0/rbt-imagery+`" in semantic
     sa = files["semantic-annotations/sections/examples/gpkgext_sa_reference.adoc"]
     assert "Figure B.23, an excerpt" in sa
     assert sa.count("|gpkgext_vt_layers |id |") == 14
+
+
+def test_geodataclass_uris_are_https(files):
+    for document in ("styling", "semantic-annotations"):
+        text = files[f"{document}/sections/examples/gpkgext_semantic_annotations.adoc"]
+        assert "|`+https://www.opengis.net/def/geodataclass/NSG/0/rbt-imagery+`" in text
+        assert "|`+http://" not in text
+        assert "Figure B.22; the URIs begin with `https://` where the figure has `http://`)" in text
+
+
+def test_rewrite():
+    prefixes = {"http://a/": "https://a/"}
+    assert se.rewrite("http://a/x", prefixes) == "https://a/x"
+    assert se.rewrite("http://b/x", prefixes) == "http://b/x"
+    assert se.rewrite(3, prefixes) == 3
+    assert se.rewrite("http://a/x", {}) == "http://a/x"
 
 
 def test_no_disclaimer(files):

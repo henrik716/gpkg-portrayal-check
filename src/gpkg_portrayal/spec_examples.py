@@ -7,7 +7,7 @@ with the rows of the example GeoPackage that build.py makes from examples.sql, u
 refers to. The clause files include each file next to its table's requirement. A table's note goes into its
 caption, and its about into a paragraph before it. A BLOB is written as what the figure shows of it ([blob] in
 example.toml, or blob.<column> of the [[spec_table]] where the example replaces it), never as the placeholder
-that stands in for it. With --check nothing is written, and the exit status is 1 if a file would change.
+that stands in for it. A [[spec_table]]'s prefix rewrites the start of text values (say so in its note). With --check nothing is written, and the exit status is 1 if a file would change.
 """
 
 from __future__ import annotations
@@ -47,6 +47,15 @@ def cell(value) -> str:
     return str(value)
 
 
+def rewrite(value, prefixes: dict[str, str]):
+    """value with the first matching prefix replaced; values that aren't text, or match none, unchanged."""
+    if isinstance(value, str):
+        for old, new in prefixes.items():
+            if value.startswith(old):
+                return new + value[len(old):]
+    return value
+
+
 def widths(rows: list[list[str]]) -> str:
     longest = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
     return ",".join(str(min(12, max(1, round(n / 6)))) for n in longest)
@@ -58,7 +67,8 @@ def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
     rows = []
     for record in conn.execute(f'SELECT rowid, {names} FROM "{t}" ORDER BY rowid'):
         row_id = record[columns.index("id") + 1] if "id" in columns else record[0]
-        rows.append([blob_text(meta, t, c, row_id, spec.get("blob")) if isinstance(v, bytes) else cell(v)
+        rows.append([blob_text(meta, t, c, row_id, spec.get("blob")) if isinstance(v, bytes)
+                     else cell(rewrite(v, spec.get("prefix") or {}))
                      for c, v in zip(columns, record[1:], strict=True)])
     shown = f"<<OGC24-010>>, Figure {spec['figure']}" + (", an excerpt" if spec.get("excerpt") else "")
     if spec.get("note"):
