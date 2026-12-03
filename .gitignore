@@ -4,5 +4,8 @@ __pycache__/
 .ruff_cache/
 work/
 
+# Large GeoPackages from others (e.g. Ecere's 10 GB RBT_Europe.gpkg); not redistributable
+data/
+
 # Private notes and drafts; not for publishing
 drafts/

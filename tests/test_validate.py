@@ -76,6 +76,27 @@ def test_content_sniffing():
     assert v.content_matches("image/gif", b"GIF89a") is None
 
 
+def test_describe_font_blob():
+    import gzip
+    import io
+    import zipfile
+
+    ttf = b"\x00\x01\x00\x00rest"
+    assert v.describe_font_blob(ttf) == "TrueType"
+    assert v.describe_font_blob(b"OTTO") == "OpenType"
+    assert v.describe_font_blob(b"wOF2....") == "WOFF2"
+    assert v.describe_font_blob(gzip.compress(ttf)) == "TrueType, gzipped"
+    page = b"\n\n<!DOCTYPE html>\n<html><head><title>NotoSans-Bold.ttf at master\n \xc2\xb7 fonts</title></head></html>"
+    assert v.describe_font_blob(gzip.compress(page)) == "an HTML page titled “NotoSans-Bold.ttf at master · fonts”, gzipped"
+    assert v.describe_font_blob(gzip.compress(gzip.compress(ttf))).startswith("something that starts with")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("a.ttf", ttf)
+        z.writestr("b.ttf", ttf)
+    assert v.describe_font_blob(buf.getvalue()) == "a zip of 2 files (a.ttf, b.ttf)"
+    assert v.describe_font_blob(b"\x1f\x8bbroken") == "a gzip stream that doesn't decompress"
+
+
 def test_mapbox_problem():
     assert v.mapbox_problem(build.mapbox_style())[1] is None
     assert v.mapbox_problem(b'{"version": 7, "sources": {}}')[1] == "lacks `version: 8`, `layers`"

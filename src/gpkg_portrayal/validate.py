@@ -19,6 +19,7 @@ it is not a conformance test.
 from __future__ import annotations
 
 import argparse
+import gzip
 import io
 import json
 import re
@@ -80,6 +81,35 @@ def as_bytes(value) -> bytes | None:
     if isinstance(value, str):
         return value.encode("utf-8")
     return None
+
+
+def describe_font_blob(data: bytes, depth: int = 0) -> str:
+    """Name what a font BLOB holds, looking one layer into gzip and zip, so that a result says more than its
+    first bytes: "TrueType, gzipped", "a zip of 2 files (….ttf)", "an HTML page titled …"."""
+    if data[:4] in FONT_SIGNATURES:
+        return FONT_SIGNATURES[data[:4]]
+    if data[:4] == b"ttcf":
+        return "a font collection (`ttcf`)"
+    if data[:4] in (b"wOFF", b"wOF2"):
+        return "WOFF" if data[:4] == b"wOFF" else "WOFF2"
+    if data[:2] == b"\x1f\x8b" and depth == 0:
+        try:
+            return describe_font_blob(gzip.decompress(data), depth + 1) + ", gzipped"
+        except (OSError, EOFError):
+            return "a gzip stream that doesn't decompress"
+    if data[:4] == b"PK\x03\x04" and depth == 0:
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                names = [n for n in z.namelist() if not n.endswith("/")]
+        except zipfile.BadZipFile:
+            return "a broken zip file"
+        return f"a zip of {len(names)} files ({', '.join(names[:3])}{', …' if len(names) > 3 else ''})"
+    head = data[:2048].lstrip().lower()
+    if head.startswith((b"<!doctype html", b"<html")):
+        title = re.search(rb"<title>(.*?)</title>", data[:65536], re.S | re.I)
+        return ("an HTML page" + (f" titled “{' '.join(title.group(1).decode('utf-8', 'replace').split())}”"
+                                   if title else ""))
+    return f"something that starts with {data[:4]!r}"
 
 
 def png_size(data: bytes) -> tuple[int, int] | None:
@@ -361,7 +391,7 @@ class Validator:
             if data[:4] == b"ttcf":
                 collections.append(f"row {k}")
             elif data[:4] not in FONT_SIGNATURES:
-                problems.append(f"row {k}: starts with {data[:4]!r}")
+                problems.append(f"row {k}: {describe_font_blob(data)}")
         if any(font is not None for _, font, _ in rows):
             self.add(FONTS, 1, "font is TrueType or OpenType", self.outcome(problems),
                      "Fonts that are neither TrueType nor OpenType." if problems
