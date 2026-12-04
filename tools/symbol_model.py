@@ -4,8 +4,11 @@ The proposal (2026-12-03, not a decision of the SWG):
 
 1. `gpkgext_symbols.uri` is UNIQUE, so the file's per-style copies of a symbol become one row.
 2. Symbols are linked to the styles that use them through 24-049 semantic annotations:
-   one annotation of type `Style` per style (its `uri` = the style's `uri`), and one
-   `gpkgext_sa_reference` row (table `gpkgext_symbols`) per symbol and style.
+   one annotation of type `Style` per style, referenced by the style's row through its
+   integer key (a `gpkgext_sa_reference` row for `gpkgext_styles`, `id`; Jerome, #697,
+   2026-12-04) and by one `gpkgext_sa_reference` row (table `gpkgext_symbols`) per symbol
+   it uses. The annotation's own `uri` stays empty. The styles' `uri`s are set to NULL in
+   the model, to show the link doesn't need them.
 3. Lookup: a style's symbol name resolves first among the symbols linked to that style,
    then among the symbols linked to no style. A name is unique within each of those sets.
 4. For Mapbox GL, a style's `sprite` equals the `uri` of the `gpkgext_symbol_content` row
@@ -97,7 +100,7 @@ CREATE TABLE gpkgext_symbol_images (id INTEGER PRIMARY KEY, symbol_id INTEGER NO
   content_id INTEGER NOT NULL, width INTEGER, height INTEGER, offset_x INTEGER,
   offset_y INTEGER, pixel_ratio INTEGER);
 CREATE TABLE gpkgext_semantic_annotations (id INTEGER PRIMARY KEY, type TEXT NOT NULL,
-  title TEXT NOT NULL, description TEXT, uri TEXT NOT NULL);
+  title TEXT NOT NULL, description TEXT, uri TEXT);
 CREATE TABLE gpkgext_sa_reference (table_name TEXT NOT NULL, key_column_name TEXT,
   key_value INTEGER, sa_id INTEGER NOT NULL);
 """
@@ -110,7 +113,8 @@ def build(src, variant):
     db.executescript(DDL)
 
     styles = src.execute("SELECT id, style, description, uri FROM gpkgext_styles").fetchall()
-    db.executemany("INSERT INTO gpkgext_styles VALUES (?,?,?,?)", styles)
+    # uri left NULL: the Style link goes through the integer key only
+    db.executemany("INSERT INTO gpkgext_styles VALUES (?,?,?,NULL)", [r[:3] for r in styles])
 
     # one content row per distinct sheet; its uri is the first style's sprite URL
     content_map, sheet_uri = {}, {}
@@ -166,12 +170,15 @@ def build(src, variant):
             style_symbols[row[0]].add(symbol_map[sid])
     everywhere = set.intersection(*style_symbols.values())
 
-    # the links: one Style annotation per style, one reference per symbol and style
+    # the links: one Style annotation per style, referenced by the style's row (integer
+    # key) and by each symbol it uses
     refs = 0
-    for style_id, _, _, uri in styles:
-        cur = db.execute("INSERT INTO gpkgext_semantic_annotations (type, title, uri) "
-                         "VALUES ('Style', ?, ?)", (f"style {style_id}", uri))
+    for style_id, *_ in styles:
+        cur = db.execute("INSERT INTO gpkgext_semantic_annotations (type, title) "
+                         "VALUES ('Style', ?)", (f"style {style_id}",))
         sa_id = cur.lastrowid
+        db.execute("INSERT INTO gpkgext_sa_reference VALUES ('gpkgext_styles','id',?,?)",
+                   (style_id, sa_id))
         linked = style_symbols[style_id] - (everywhere if variant == "B" else set())
         for sym in sorted(linked):
             db.execute("INSERT INTO gpkgext_sa_reference VALUES ('gpkgext_symbols','id',?,?)",
@@ -188,12 +195,13 @@ def build(src, variant):
 
 def lookup_symbols_first(db, style_id, name):
     """Rule 3: linked to the style, then linked to no style."""
-    uri = db.execute("SELECT uri FROM gpkgext_styles WHERE id=?", (style_id,)).fetchone()[0]
     linked = db.execute("""
-        SELECT s.id FROM gpkgext_symbols s
+        SELECT DISTINCT s.id FROM gpkgext_symbols s
         JOIN gpkgext_sa_reference r ON r.table_name='gpkgext_symbols' AND r.key_value=s.id
-        JOIN gpkgext_semantic_annotations a ON a.id=r.sa_id AND a.type='Style' AND a.uri=?
-        WHERE s.symbol=?""", (uri, name)).fetchall()
+        JOIN gpkgext_semantic_annotations a ON a.id=r.sa_id AND a.type='Style'
+        JOIN gpkgext_sa_reference rs ON rs.sa_id=a.id AND rs.table_name='gpkgext_styles'
+          AND rs.key_column_name='id' AND rs.key_value=?
+        WHERE s.symbol=?""", (style_id, name)).fetchall()
     if linked:
         return [i for (i,) in linked]
     return [i for (i,) in db.execute("""
@@ -215,15 +223,19 @@ def lookup_sprite(db, sheet, name):
 def uniqueness(db):
     """Names repeated among the symbols linked to one style, or among unlinked ones."""
     per_style = db.execute("""
-        SELECT a.uri, s.symbol, count(*) FROM gpkgext_symbols s
+        SELECT a.id, s.symbol, count(*) FROM gpkgext_symbols s
         JOIN gpkgext_sa_reference r ON r.table_name='gpkgext_symbols' AND r.key_value=s.id
         JOIN gpkgext_semantic_annotations a ON a.id=r.sa_id AND a.type='Style'
-        GROUP BY a.uri, s.symbol HAVING count(*) > 1""").fetchall()
+        GROUP BY a.id, s.symbol HAVING count(*) > 1""").fetchall()
     unlinked = db.execute("""
         SELECT symbol, count(*) FROM gpkgext_symbols s WHERE NOT EXISTS (
           SELECT 1 FROM gpkgext_sa_reference r WHERE r.table_name='gpkgext_symbols'
           AND r.key_value=s.id) GROUP BY symbol HAVING count(*) > 1""").fetchall()
-    return len(per_style), len(unlinked)
+    style_annotations = db.execute("""
+        SELECT max(n) FROM (SELECT count(*) n FROM gpkgext_sa_reference r
+          JOIN gpkgext_semantic_annotations a ON a.id=r.sa_id AND a.type='Style'
+          WHERE r.table_name='gpkgext_styles' GROUP BY r.key_value)""").fetchone()[0]
+    return len(per_style), len(unlinked), style_annotations
 
 
 def main():
@@ -264,9 +276,10 @@ def main():
         print(f"Rows: {counts}. `sprite` rewritten in {rewritten} style sheets. "
               f"Symbols on every sheet: {shared}"
               f"{' (left unlinked)' if variant == 'B' else ''}.")
-        dup_style, dup_unlinked = uniqueness(db)
+        dup_style, dup_unlinked, per_style = uniqueness(db)
         print(f"Names repeated among one style's linked symbols: {dup_style}; "
-              f"among unlinked symbols: {dup_unlinked}.\n")
+              f"among unlinked symbols: {dup_unlinked}. "
+              f"Most `Style` annotations on one style: {per_style}.\n")
         for sid, name in styles:
             names, hidden = asked[sid]
             a = {n: lookup_symbols_first(db, sid, n) for n in names}
