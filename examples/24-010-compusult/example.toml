@@ -436,7 +436,7 @@ anchor = "compusult-gpkgext_sa_reference"
 figure = "B.23"
 columns = ["table_name", "key_column_name", "key_value", "sa_id"]
 excerpt = true
-about = "The rows of `gpkgext_sa_reference` refer to `gpkg_contents`, to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to the styles of this document (`gpkgext_styles`)."
+about = "The rows of `gpkgext_sa_reference` refer to `gpkg_contents`, to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to the styles of this document (`gpkgext_styles`). All four semantic annotations are of the `GeoDataClass` type (<<compusult-gpkgext_semantic_annotations>>), so the `gpkgext_styles` rows say which GeoDataClasses each style portrays."
 
 [[spec_table]]
 document = "semantic-annotations"
@@ -457,7 +457,7 @@ anchor = "compusult-gpkgext_sa_reference"
 figure = "B.23"
 columns = ["table_name", "key_column_name", "key_value", "sa_id"]
 excerpt = true
-about = "The rows of `gpkgext_sa_reference` refer to `gpkg_contents`, to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to the styles of OGC 24-050 (`gpkgext_styles`)."
+about = "The rows of `gpkgext_sa_reference` refer to `gpkg_contents`, to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to the styles of OGC 24-050 (`gpkgext_styles`). All four semantic annotations are of the `GeoDataClass` type (<<compusult-gpkgext_semantic_annotations>>), so the `gpkgext_styles` rows say which GeoDataClasses each style portrays."
 
 [blob."gpkgext_stylesheets.stylesheet"]
 kind = "JSON"

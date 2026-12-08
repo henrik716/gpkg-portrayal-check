@@ -106,6 +106,8 @@ def test_sa_reference_about(files):
     for document, styles in [("styling", "the styles of this document"), ("semantic-annotations", "the styles of OGC 24-050")]:
         text = files[f"{document}/sections/examples/gpkgext_sa_reference.adoc"]
         assert (f"to the vector tile layers of OGC 24-048 (`gpkgext_vt_layers`) and to {styles} (`gpkgext_styles`)."
+                " All four semantic annotations are of the `GeoDataClass` type (<<compusult-gpkgext_semantic_annotations>>),"
+                " so the `gpkgext_styles` rows say which GeoDataClasses each style portrays."
                 "\n\n[[compusult-gpkgext_sa_reference]]") in text
 
 
