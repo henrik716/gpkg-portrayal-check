@@ -62,6 +62,7 @@ def test_geodataclass_uris_are_https(files):
         assert "|`+https://www.opengis.net/def/geodataclass/NSG/0/rbt-imagery+`" in text
         assert "|`+http://" not in text
         assert "Figure B.22; the URIs begin with `https://` where the figure has `http://`)" in text
+        assert '[cols="1,3,2,12,11",options="header"]' in text  # room for GeoDataClass
 
 
 def test_rewrite():
@@ -79,11 +80,26 @@ def test_no_disclaimer(files):
 
 
 def test_gpkg_contents(files):
+    """Split in two tables, so the bounds fit the page."""
     text = styling(files, "gpkg_contents")
     assert "Figure B.4; two descriptions are cut off in the figure, marked …)" in text
-    assert "|`table_name` |`data_type` |`identifier` |`description` |`last_change` |`min_x` |" in text
-    assert "|hillshade3395 |tiles |hillshade |Hillshade generated with SRTM data courtesy of… |" in text
-    assert "|-20037508.342789244 |-19994875.533921562 |20037508.342789244 |19994875.53392155 |3395" in text
+    assert "|`table_name` |`data_type` |`identifier` |`description` |`last_change`\n" in text
+    assert "|hillshade3395 |tiles |hillshade |Hillshade generated with SRTM data courtesy of… |2024-03-26T17:26:48.730Z\n" in text
+    assert ("\n[[compusult-gpkg_contents-2]]\n.`gpkg_contents` of an RBT GeoPackage produced by Compusult, continued: "
+            "the bounding box and spatial reference system of each table (<<OGC24-010>>, Figure B.4)\n") in text
+    assert "|`table_name` |`min_x` |`min_y` |`max_x` |`max_y` |`srs_id`\n" in text
+    assert "|physical |-20037508.342789244 |-19994875.533921562 |20037508.342789244 |19994875.53392155 |3395" in text
+    assert text.count("|===") == 4
+
+
+def test_parts_show_exactly_the_columns():
+    spec = {"table": "t", "columns": ["a", "b", "c"], "parts": [["a", "b"], ["a", "c"]], "continued": ["x"]}
+    assert se.parts(spec) == [["a", "b"], ["a", "c"]]
+    assert se.parts({"table": "t", "columns": ["a", "b"]}) == [["a", "b"]]
+    with pytest.raises(ValueError, match="exactly its columns"):
+        se.parts({**spec, "parts": [["a", "b"]], "continued": []})
+    with pytest.raises(ValueError, match="one continued line"):
+        se.parts({**spec, "continued": []})
 
 
 def test_sa_reference_about(files):

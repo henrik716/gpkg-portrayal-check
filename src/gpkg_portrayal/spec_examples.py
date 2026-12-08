@@ -7,7 +7,9 @@ with the rows of the example GeoPackage that build.py makes from examples.sql, u
 refers to. The clause files include each file next to its table's requirement. A table's note goes into its
 caption, and its about into a paragraph before it. A BLOB is written as what the figure shows of it ([blob] in
 example.toml, or blob.<column> of the [[spec_table]] where the example replaces it), never as the placeholder
-that stands in for it. A [[spec_table]]'s prefix rewrites the start of text values (say so in its note). With --check nothing is written, and the exit status is 1 if a file would change.
+that stands in for it. A [[spec_table]]'s prefix rewrites the start of text values (say so in its note). A table too wide for the page
+is written as several tables, one per entry in parts, each after the first captioned by its line in continued. Where the computed column widths leave a word wider
+than its column, cols sets them. With --check nothing is written, and the exit status is 1 if a file would change.
 """
 
 from __future__ import annotations
@@ -61,8 +63,8 @@ def widths(rows: list[list[str]]) -> str:
     return ",".join(str(min(12, max(1, round(n / 6)))) for n in longest)
 
 
-def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
-    t, columns = spec["table"], spec["columns"]
+def table_rows(conn: sqlite3.Connection, meta: dict, spec: dict, columns: list[str]) -> list[list[str]]:
+    t = spec["table"]
     names = ", ".join(f'"{c}"' for c in columns)
     rows = []
     for record in conn.execute(f'SELECT rowid, {names} FROM "{t}" ORDER BY rowid'):
@@ -70,19 +72,49 @@ def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
         rows.append([blob_text(meta, t, c, row_id, spec.get("blob")) if isinstance(v, bytes)
                      else cell(rewrite(v, spec.get("prefix") or {}))
                      for c, v in zip(columns, record[1:], strict=True)])
-    shown = f"<<OGC24-010>>, Figure {spec['figure']}" + (", an excerpt" if spec.get("excerpt") else "")
+    return rows
+
+
+def parts(spec: dict) -> list[list[str]]:
+    """The column lists of the tables a [[spec_table]] is written as: its parts, or all its columns in one.
+
+    A table too wide for the page is split into parts (each starting with a column that names the row); together
+    they show exactly its columns, and each part after the first has a line in continued."""
+    split = spec.get("parts")
+    if not split:
+        return [spec["columns"]]
+    if {c for part in split for c in part} != set(spec["columns"]):
+        raise ValueError(f"the parts of {spec['table']} don't show exactly its columns")
+    if len(spec.get("continued", [])) != len(split) - 1:
+        raise ValueError(f"{spec['table']}: one continued line for each part after the first")
+    return split
+
+
+def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
+    t = spec["table"]
+    figure = f"<<OGC24-010>>, Figure {spec['figure']}"
+    shown = figure + (", an excerpt" if spec.get("excerpt") else "")
     if spec.get("note"):
         shown += f"; {spec['note']}"
-    return [
-        *([spec["about"], ""] if spec.get("about") else []),
-        f"[[{spec['anchor']}]]",
-        f".`{t}` of an RBT GeoPackage produced by Compusult ({shown})",
-        f'[cols="{widths([columns, *rows])}",options="header"]',
-        "|===",
-        " ".join(f"|`{c}`" for c in columns),
-        *[" ".join(f"|{v}" for v in row) for row in rows],
-        "|===",
-    ]
+    lines = [*([spec["about"], ""] if spec.get("about") else [])]
+    for n, columns in enumerate(parts(spec)):
+        rows = table_rows(conn, meta, spec, columns)
+        if n == 0:
+            anchor, caption = spec["anchor"], f".`{t}` of an RBT GeoPackage produced by Compusult ({shown})"
+        else:
+            anchor = f"{spec['anchor']}-{n + 1}"
+            caption = f".`{t}` of an RBT GeoPackage produced by Compusult, continued: {spec['continued'][n - 1]} ({figure})"
+        lines += [
+            *([""] if n else []),
+            f"[[{anchor}]]",
+            caption,
+            f'[cols="{spec.get("cols") if n == 0 and spec.get("cols") else widths([columns, *rows])}",options="header"]',
+            "|===",
+            " ".join(f"|`{c}`" for c in columns),
+            *[" ".join(f"|{v}" for v in row) for row in rows],
+            "|===",
+        ]
+    return lines
 
 
 def examples(name: str, snapshot: dict | None = None) -> dict[str, str]:
