@@ -6,12 +6,48 @@ The work follows the tasks in [opengeospatial/geopackage#697](https://github.com
 
 The results are published at https://henrik716.github.io/gpkg-portrayal-check/: every requirement of 24-050 and 24-049 with what checks it, the test cases that break it, the findings on its text and the 24-010 results, and [a page on the 24-010 examples](https://henrik716.github.io/gpkg-portrayal-check/examples.html).
 
+## How it fits together
+
+```text
+[ 1. THE TEXT ]  tools/extract_requirements.py, python -m gpkg_portrayal.findings
+../geopackage (spec/styling, spec/semantic-annotations) ──> requirements.json (with the commit it was read at)
+requirements.json ──> spec_model.py      the tables as the text and as the example SQL give them
+requirements.json ──────┬──> findings.py ──> reports/findings.md, findings.json
+findings/notes.toml ────┘    (findings from reading, each anchored by a quote)
+
+[ 2. GEOPACKAGES ]  python -m gpkg_portrayal.build
+GeoPackage 1.4 DDL + the documents' example SQL ──> work/base.gpkg
+work/base.gpkg + one of cases/*/*.sql ─────────────> one GeoPackage per case, each breaking one thing
+work/base.gpkg + examples/24-010-compusult/examples.sql ──> work/24-010-compusult.gpkg
+
+[ 3. CHECKS ]  python -m gpkg_portrayal.validate
+any GeoPackage ──┬──> 24-050 and 24-049, requirement by requirement
+                 └──> GeoPackage 1.4, with GDAL's validate_gpkg.py (vendor/)
+each result: holds, differs, unspecified, not applicable or not checked
+
+[ 4. THE 24-010 EXAMPLE ]  python -m gpkg_portrayal.examples, .describe
+work/24-010-compusult.gpkg + example.toml ──> examples.py ──> reports/24-010-examples.md, which includes
+    data/RBT_Europe.gpkg (not shared) ──> describe.py ──> rbt-europe.md
+    tech-maven.md (written by hand; nothing copied from Tech Maven's script)
+data/RBT_Europe.gpkg ──> tools/symbol_model.py ──> work/rbt-symbol-model-{A,B}.gpkg, and a summary on stdout
+
+[ 5. PAGES ]  python -m gpkg_portrayal.pages (pages.py, visuals.py)
+requirements.json + findings.json ──┬──> docs/index.html      every requirement and how it is checked
++ the validator on the base, every  └──> docs/examples.html   the 24-010 examples, with rbt-europe.md
+  case and the example
+
+[ 6. BACK INTO THE TEXT ]  python -m gpkg_portrayal.spec_examples
+example.toml ([[spec_table]]) ──> ../geopackage/spec/<document>/sections/examples/<table>.adoc
+```
+
+`uv run pytest` runs steps 2, 3 and 5 on every case and fails if `docs/` is out of date. Steps 1, 4 and 6 are run by hand when the specification or the example changes.
+
 ## Contents
 
 | Path | What it is |
 |---|---|
 | `tools/extract_requirements.py` | Reads the requirement, recommendation and test blocks of 24-050 (and 24-049, Semantic Annotations, which 24-050 refers to) from a clone of `opengeospatial/geopackage`, and writes the snapshot below. |
-| `src/gpkg_portrayal/requirements.json` | The snapshot: for each identifier, its file, line, section, `part::` text with the table columns it lists, the example SQL that follows it (run in SQLite, with the columns that result), and the identifiers it refers to; for each document, the cross-references (`<<id>>`) that no anchor in it matches. |
+| `src/gpkg_portrayal/requirements.json` | The snapshot: for each identifier, its file, line, section, `part::` text with the table columns it lists, the example SQL that follows it (run in SQLite, with the columns that result), and the identifiers it refers to; for each document, the cross-references (`<<id>>`) that no anchor in it matches. It records the branch and commit of the clone it was read from (now `main` at 2e39d18). |
 | `src/gpkg_portrayal/spec_model.py` | The tables as the requirement text describes them and as the example SQL creates them, built from the snapshot. The text is what is checked; the SQL is an example. |
 | `src/gpkg_portrayal/findings.py` | Findings on the text: where the text and the example SQL disagree, what the SQL decides that the text leaves open, what is missing (references, abstract tests, the extension declaration), and editorial slips. |
 | `findings/notes.toml` | Findings from reading, each anchored by a quote that is looked up on every run, and notes on findings: who answered, and whether a finding is set aside as intended or explained. |
@@ -24,7 +60,7 @@ The results are published at https://henrik716.github.io/gpkg-portrayal-check/: 
 | `src/gpkg_portrayal/describe.py` | Reads a GeoPackage that can't be shared (kept in the git-ignored `data/`, such as `RBT_Europe.gpkg`, the Europe export from the same sprint run) into a Markdown section of its example: its portrayal rows, what each BLOB holds, the validator's results, and what it answers of the example's questions. The report and the examples page include that section, so they build without the file. |
 | `src/gpkg_portrayal/examples.py` | Builds an example, checks it, and sorts the results into evidence and results that rest on a stand-in, with the questions that would settle the latter. |
 | [`reports/24-010-examples.md`](reports/24-010-examples.md) | The report on the 24-010 examples (generated). |
-| `src/gpkg_portrayal/spec_examples.py` | Writes the example tables of 24-050 and 24-049 in the clone of the specification, from the same transcription: one file per database table (`sections/examples/<table>.adoc`), which the clause files include next to the table's requirement, under the anchors the documents refer to, with each BLOB described by what the figure shows. |
+| `src/gpkg_portrayal/spec_examples.py` | Writes the example tables of 24-050 and 24-049 in the clone of the specification, from the same transcription: one file per database table (`sections/examples/<table>.adoc`), which the clause files include next to the table's requirement, under the anchors the documents refer to, with each BLOB described by what the figure shows. A table too wide for the page is split into parts. |
 | `tools/symbol_model.py` | Tries the symbol model proposed on [#697](https://github.com/opengeospatial/geopackage/issues/697) (unique symbol URIs, symbols linked to styles through `Style` semantic annotations, a lookup rule) on `RBT_Europe.gpkg`: rewrites its symbol tables in two variants in `work/` and resolves every symbol name its style sheets ask for. A proposal, not a decision of the SWG. |
 | `src/gpkg_portrayal/pages.py` | Writes the pages in `docs/`, which GitHub Pages serves: `index.html` (every requirement and how it is checked) and `examples.html` (the 24-010 examples). They are built from the snapshot, the findings, and the validator's results on the base GeoPackage, every case and the example, and hold no build date. |
 | `src/gpkg_portrayal/visuals.py` | The figures on the pages, as inline SVG and HTML: the tables of the two documents and their references, every requirement at a glance, the findings by category, the 24-010 results by outcome, and what the example's semantic annotations tie together. |
