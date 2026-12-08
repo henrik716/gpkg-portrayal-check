@@ -53,6 +53,8 @@ def test_values_as_transcribed(files):
     semantic = files["semantic-annotations/sections/examples/gpkgext_semantic_annotations.adoc"]
     sa = files["semantic-annotations/sections/examples/gpkgext_sa_reference.adoc"]
     assert "Figure B.23, an excerpt" in sa
+    assert "(<<OGC24-010>>, Figure B.18, an excerpt)" in styling(files, "gpkgext_symbols")
+    assert "(<<OGC24-010>>, Figure B.19, an excerpt)" in styling(files, "gpkgext_symbol_images")
     assert sa.count("|gpkgext_vt_layers |id |") == 14
 
 

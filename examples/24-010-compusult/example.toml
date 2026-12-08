@@ -389,6 +389,8 @@ table = "gpkgext_symbols"
 anchor = "compusult-gpkgext_symbols"
 figure = "B.18"
 columns = ["id", "symbol", "title", "description", "uri"]
+# The first 9 of 328 rows in RBT_Europe.gpkg, the same run's Europe export.
+excerpt = true
 
 [[spec_table]]
 document = "styling"
@@ -396,6 +398,8 @@ table = "gpkgext_symbol_images"
 anchor = "compusult-gpkgext_symbol_images"
 figure = "B.19"
 columns = ["id", "symbol_id", "content_id", "width", "height", "offset_x", "offset_y", "pixel_ratio"]
+# The first 9 of 328 rows in RBT_Europe.gpkg, the same run's Europe export.
+excerpt = true
 
 [[spec_table]]
 document = "styling"
