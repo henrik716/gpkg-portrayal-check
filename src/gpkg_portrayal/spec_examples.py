@@ -7,7 +7,9 @@ with the rows of the example GeoPackage that build.py makes from examples.sql, u
 refers to. The clause files include each file next to its table's requirement. A table's note goes into its
 caption, and its about into a paragraph before it. A BLOB is written as what the figure shows of it ([blob] in
 example.toml, or blob.<column> of the [[spec_table]] where the example replaces it), never as the placeholder
-that stands in for it. A [[spec_table]]'s prefix rewrites the start of text values (say so in its note). A table too wide for the page
+that stands in for it. A [[spec_table]]'s prefix rewrites the start of text values, its suffix (column → text) is
+appended to that column's text values, and its null (a list of columns) writes those columns as NULL; say so in its
+note, and set adapted, which makes the caption say "adapted from". A table too wide for the page
 is written as several tables, one per entry in parts, each after the first captioned by its line in continued. Where the computed column widths leave a word wider
 than its column, cols sets them. With --check nothing is written, and the exit status is 1 if a file would change.
 """
@@ -58,6 +60,15 @@ def rewrite(value, prefixes: dict[str, str]):
     return value
 
 
+def adapt(column: str, value, spec: dict):
+    """value as a [[spec_table]] shows it: NULL for its null columns, else its prefix rewritten and its suffix added."""
+    if column in spec.get("null", []):
+        return None
+    value = rewrite(value, spec.get("prefix") or {})
+    suffix = (spec.get("suffix") or {}).get(column)
+    return value + suffix if suffix and isinstance(value, str) else value
+
+
 def widths(rows: list[list[str]]) -> str:
     longest = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
     return ",".join(str(min(12, max(1, round(n / 6)))) for n in longest)
@@ -70,7 +81,7 @@ def table_rows(conn: sqlite3.Connection, meta: dict, spec: dict, columns: list[s
     for record in conn.execute(f'SELECT rowid, {names} FROM "{t}" ORDER BY rowid'):
         row_id = record[columns.index("id") + 1] if "id" in columns else record[0]
         rows.append([blob_text(meta, t, c, row_id, spec.get("blob")) if isinstance(v, bytes)
-                     else cell(rewrite(v, spec.get("prefix") or {}))
+                     else cell(adapt(c, v, spec))
                      for c, v in zip(columns, record[1:], strict=True)])
     return rows
 
@@ -92,7 +103,7 @@ def parts(spec: dict) -> list[list[str]]:
 
 def table_adoc(conn: sqlite3.Connection, meta: dict, spec: dict) -> list[str]:
     t = spec["table"]
-    figure = f"<<OGC24-010>>, Figure {spec['figure']}"
+    figure = ("adapted from " if spec.get("adapted") else "") + f"<<OGC24-010>>, Figure {spec['figure']}"
     shown = figure + (", an excerpt" if spec.get("excerpt") else "")
     if spec.get("note"):
         shown += f"; {spec['note']}"

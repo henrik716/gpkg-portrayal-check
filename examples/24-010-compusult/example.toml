@@ -28,7 +28,9 @@
 #   the figure's order), excerpt (optional: the figure shows only some rows), note (optional: added to the
 #   caption), about (optional: a paragraph before the table), blob.<column> (optional: kind and sizes that
 #   replace what the figure shows of a BLOB column, said in the note), prefix (optional: start of a text
-#   value → what replaces it, said in the note)
+#   value → what replaces it, said in the note), suffix (optional: column → text appended to its values, said in
+#   the note), null (optional: columns written as NULL, said in the note), adapted (optional: the caption says
+#   "adapted from" the figure; for tables changed to follow what 24-050 recommends)
 #
 # [[described]]  a GeoPackage on this machine that can't be shared, read by `gpkg_portrayal.describe` into a
 #   Markdown file of this folder that `include` lists: gpkg (path in the repository, git-ignored), out, intro
@@ -391,6 +393,13 @@ figure = "B.18"
 columns = ["id", "symbol", "title", "description", "uri"]
 # The first 9 of 328 rows in RBT_Europe.gpkg, the same run's Europe export.
 excerpt = true
+# Jérôme on #697 (2026-12-09): the examples should show what the text recommends, not what the pilot did. The
+# figure's `uri` is the symbol name; nothing in the pilot returns one symbol's image, so NULL rather than a made-up URL.
+adapted = true
+null = ["uri"]
+note = "`uri` is NULL where the figure has the symbol's name"
+# The computed width (1) is narrower than `description`, which also holds only NULL.
+cols = "1,4,4,2,2"
 
 [[spec_table]]
 document = "styling"
@@ -407,6 +416,11 @@ table = "gpkgext_symbol_content"
 anchor = "compusult-gpkgext_symbol_content"
 figure = "B.16"
 columns = ["id", "format", "content", "uri"]
+# Jérôme on #697 (2026-12-09): show the recommended form. The figure's `uri` is the style sheet's `sprite` base URL;
+# /rec/geopackage-styling/symbol-content-uris recommends `sprite` + `.png` for a sheet with pixel_ratio 1.
+adapted = true
+suffix = { uri = ".png" }
+note = "each `uri` is the `sprite` URL of the figure followed by `.png`"
 
 [[spec_table]]
 document = "styling"

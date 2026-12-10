@@ -29,7 +29,8 @@ def test_every_table_under_its_anchor(files):
     for spec in load_example(EXAMPLES / "24-010-compusult")["spec_table"]:
         text = files[f"{spec['document']}/sections/examples/{spec['table']}.adoc"]
         assert f"[[{spec['anchor']}]]\n.`{spec['table']}` of an RBT GeoPackage produced by Compusult" in text
-        assert f"(<<OGC24-010>>, Figure {spec['figure']}" in text
+        adapted = "adapted from " if spec.get("adapted") else ""
+        assert f"({adapted}<<OGC24-010>>, Figure {spec['figure']}" in text
 
 
 def test_blobs_are_described_not_placeholders(files):
@@ -49,11 +50,9 @@ def test_fonts_replaced_by_noto_sans(files):
 
 
 def test_values_as_transcribed(files):
-    assert "|2 |dot-8 |dot-8 |_NULL_ |dot-8" in styling(files, "gpkgext_symbols")  # B.18: uri is the symbol's name
     semantic = files["semantic-annotations/sections/examples/gpkgext_semantic_annotations.adoc"]
     sa = files["semantic-annotations/sections/examples/gpkgext_sa_reference.adoc"]
     assert "Figure B.23, an excerpt" in sa
-    assert "(<<OGC24-010>>, Figure B.18, an excerpt)" in styling(files, "gpkgext_symbols")
     assert "(<<OGC24-010>>, Figure B.19, an excerpt)" in styling(files, "gpkgext_symbol_images")
     assert sa.count("|gpkgext_vt_layers |id |") == 14
 
@@ -65,6 +64,26 @@ def test_geodataclass_uris_are_https(files):
         assert "|`+http://" not in text
         assert "Figure B.22; the URIs begin with `https://` where the figure has `http://`)" in text
         assert '[cols="1,3,2,12,11",options="header"]' in text  # room for GeoDataClass
+
+
+def test_adapted_to_the_recommendations(files):
+    """Jérôme on #697 (2026-12-09): the examples show what 24-050 recommends, not what the pilot did."""
+    symbols = styling(files, "gpkgext_symbols")
+    assert "(adapted from <<OGC24-010>>, Figure B.18, an excerpt; `uri` is NULL where the figure has the symbol's name)" in symbols
+    assert "|2 |dot-8 |dot-8 |_NULL_ |_NULL_" in symbols  # B.18 has the symbol's name in uri
+    content = styling(files, "gpkgext_symbol_content")
+    assert "(adapted from <<OGC24-010>>, Figure B.16; each `uri` is the `sprite` URL of the figure followed by `.png`)" in content
+    assert "|3 |image/png |BLOB (PNG, 137121 bytes) |`+https://tileserver-rbt-agc-dev.apps.kubic.dev.ngaxc.net/styles/RBT-TLM-3395/sprite.png+`" in content
+    assert "sprite+`" not in content
+
+
+def test_adapt():
+    spec = {"null": ["b"], "suffix": {"c": ".png"}, "prefix": {"http://": "https://"}}
+    assert se.adapt("b", "x", spec) is None
+    assert se.adapt("c", "http://a/sprite", spec) == "https://a/sprite.png"
+    assert se.adapt("c", None, spec) is None
+    assert se.adapt("a", "http://a", spec) == "https://a"
+    assert se.adapt("a", 3, {}) == 3
 
 
 def test_rewrite():
