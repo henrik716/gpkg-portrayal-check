@@ -66,7 +66,7 @@ def test_evidence_that_differs(grouped):
 def test_results_on_placeholders_are_not_evidence(grouped):
     by_check = {(g.result.requirement, g.result.check): g for g in grouped}
     assert by_check[("/req/geopackage-styling/symbol-images", "sprites inside the sheet")].rests_on == ["sprite-sheets"]
-    assert by_check[("/req/geopackage-styling/mapboxgl-style", "source url is a GeoDataClass")].rule["question"] \
+    assert by_check[("/req/geopackage-styling/mapboxgl-style", "source refers to a GeoDataClass")].rule["question"] \
         == "stored-style-sheets"
     assert all(g.rests_on == ["ddl"] for g in grouped if g.result.check == "primary key")
 

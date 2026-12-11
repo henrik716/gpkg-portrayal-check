@@ -220,10 +220,10 @@ question = "stored-style-sheets"
 
 [[result]]
 requirement = "/req/geopackage-styling/mapboxgl-style"
-check = "source url is a GeoDataClass"
+check = "source refers to a GeoDataClass"
 rests_on = ["style-sheets"]
 question = "stored-style-sheets"
-note = "Row 7 holds the input style of B.21, whose sources point to the tile server's TileJSON. If the producer stores it unchanged, this result stands."
+note = "Row 7 holds the input style of B.21, whose sources point to the tile server's TileJSON. If the producer stores it unchanged, this result stands: the sources have no `geoDataClass` property, which the text now allows next to `url`."
 
 [[result]]
 requirement = "/req/geopackage-semantic/semantic-annotations"

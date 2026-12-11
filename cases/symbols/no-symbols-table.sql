@@ -4,3 +4,4 @@
 -- expect: differs /req/geopackage-styling/symbol-images part 1
 DROP TABLE gpkgext_symbols;
 DELETE FROM gpkg_extensions WHERE table_name = 'gpkgext_symbols';
+DELETE FROM gpkgext_sa_reference WHERE table_name = 'gpkgext_symbols';

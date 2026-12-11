@@ -1,6 +1,6 @@
 {
- "branch": "main",
- "commit": "2e39d18",
+ "branch": "origin/main",
+ "commit": "57df403",
  "findings": [
   {
    "id": "contradiction/resolvable-uri",
@@ -10,8 +10,8 @@
    "requirement": null,
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    17,
-    81
+    19,
+    90
    ],
    "evidence": [
     "Text: “`uri`, a resolvable URI”"
@@ -52,7 +52,7 @@
    "lines": [],
    "evidence": [
     "`gpkgext_styles`: `uri TEXT` (UNIQUE)",
-    "`gpkgext_symbols`: `uri TEXT`",
+    "`gpkgext_symbols`: `uri TEXT` (UNIQUE)",
     "`gpkgext_symbol_content`: `uri TEXT NOT NULL`"
    ],
    "source": "automatic",
@@ -122,7 +122,7 @@
    "requirement": null,
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    206
+    266
    ],
    "evidence": [
     "Text: “=== CartoSym-CSS Style Encoding Requirements”"
@@ -176,8 +176,8 @@
    "requirement": null,
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    77,
-    115
+    86,
+    178
    ],
    "evidence": [
     "Text: “table contains containing the following columns:”"
@@ -213,7 +213,7 @@
    "requirement": null,
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    143
+    205
    ],
    "evidence": [
     "Text: “differerent styles”"
@@ -231,10 +231,10 @@
    "requirement": null,
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    13,
-    50,
-    150,
-    183
+    15,
+    60,
+    212,
+    244
    ],
    "evidence": [
     "Text: “containing the following column:”"
@@ -252,7 +252,7 @@
    "requirement": null,
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    220
+    280
    ],
    "evidence": [
     "Text: “[[CartoSymJSONLStyleClause]]”"
@@ -270,7 +270,7 @@
    "requirement": null,
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    218
+    278
    ],
    "evidence": [
     "Text: “Stylable Layer Descriptior”"
@@ -288,7 +288,7 @@
    "requirement": "/req/geopackage-styling/styles",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    11
+    13
    ],
    "evidence": [
     "Text: `uri`, a resolvable URI",
@@ -307,7 +307,7 @@
    "requirement": "/req/geopackage-styling/styles",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    11
+    13
    ],
    "evidence": [
     "SQL: `UNIQUE(uri)`"
@@ -329,7 +329,7 @@
    "requirement": "/req/geopackage-styling/styles",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    11
+    13
    ],
    "evidence": [],
    "source": "automatic",
@@ -345,7 +345,7 @@
    "requirement": "/req/geopackage-styling/style-sheets",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    48
+    58
    ],
    "evidence": [
     "Text: `style_id`, a foreign key to `gpkgext_styles`",
@@ -364,7 +364,7 @@
    "requirement": "/req/geopackage-styling/style-sheets",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    48
+    58
    ],
    "evidence": [
     "SQL: `UNIQUE(style_id, format)`"
@@ -382,7 +382,7 @@
    "requirement": "/req/geopackage-styling/style-sheets",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    48
+    58
    ],
    "evidence": [],
    "source": "automatic",
@@ -398,7 +398,7 @@
    "requirement": "/req/geopackage-styling/style-sheets",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    53
+    63
    ],
    "evidence": [
     "Text: “(e.g., `mbstyle` or `sld`)”"
@@ -416,10 +416,10 @@
    "requirement": "/req/geopackage-styling/symbols",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    75
+    84
    ],
    "evidence": [
-    "SQL: `title TEXT NOT NULL`"
+    "SQL: `title TEXT`"
    ],
    "source": "automatic",
    "quote_found": null,
@@ -434,7 +434,7 @@
    "requirement": "/req/geopackage-styling/symbols",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    75
+    84
    ],
    "evidence": [
     "Text: `uri`, a resolvable URI",
@@ -453,7 +453,23 @@
    "requirement": "/req/geopackage-styling/symbols",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    75
+    84
+   ],
+   "evidence": [],
+   "source": "automatic",
+   "quote_found": null,
+   "note": null,
+   "status": "open"
+  },
+  {
+   "id": "abstract-test:/req/geopackage-styling/symbol-styles",
+   "category": "missing",
+   "document": "styling",
+   "summary": "No abstract test targets this requirement.",
+   "requirement": "/req/geopackage-styling/symbol-styles",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "lines": [
+    125
    ],
    "evidence": [],
    "source": "automatic",
@@ -469,7 +485,7 @@
    "requirement": "/req/geopackage-styling/symbol-images",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    113
+    176
    ],
    "evidence": [],
    "source": "automatic",
@@ -485,7 +501,7 @@
    "requirement": "/req/geopackage-styling/symbol-content",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    148
+    210
    ],
    "evidence": [
     "Text: `uri`, a resolvable name to uniquely reference a specific content entry e.g., for use in Mapbox GL styles `sprite` property to reference a particular sprite sheet",
@@ -504,7 +520,7 @@
    "requirement": "/req/geopackage-styling/symbol-content",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    148
+    210
    ],
    "evidence": [],
    "source": "automatic",
@@ -520,7 +536,7 @@
    "requirement": "/req/geopackage-styling/fonts",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    181
+    242
    ],
    "evidence": [
     "Text: `font`, the TrueType or OpenType font as a BLOB,",
@@ -544,7 +560,7 @@
    "requirement": "/req/geopackage-styling/fonts",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    181
+    242
    ],
    "evidence": [
     "Text: `glyphs`, a BLOB consisting of a zipped protobuf ranges of signed distanced field glyphs (as returned by the https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]) with `{rangeLo-rangeHi}.pbf` filenames within the zip",
@@ -568,7 +584,7 @@
    "requirement": "/req/geopackage-styling/fonts",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    181
+    242
    ],
    "evidence": [
     "Text: `name`, the name of the font",
@@ -587,7 +603,7 @@
    "requirement": "/req/geopackage-styling/fonts",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    181
+    242
    ],
    "evidence": [
     "SQL: `name TEXT UNIQUE`"
@@ -605,7 +621,7 @@
    "requirement": "/req/geopackage-styling/fonts",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    181
+    242
    ],
    "evidence": [],
    "source": "automatic",
@@ -621,7 +637,7 @@
    "requirement": "/req/geopackage-styling/fonts",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    187
+    248
    ],
    "evidence": [
     "Text: “https://docs.mapbox.com/api/maps/font[Mapbox Fonts API]”"
@@ -657,7 +673,7 @@
    "requirement": "/req/geopackage-styling/mapboxgl-style",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    228
+    288
    ],
    "evidence": [],
    "source": "automatic",
@@ -669,14 +685,14 @@
    "id": "missing/style-to-layers",
    "category": "missing",
    "document": "styling",
-   "summary": "The only link described from a style to the data it portrays is the Mapbox GL source `url` set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so.",
+   "summary": "The only link described from a style to the data it portrays is the Mapbox GL source's `url` (`data` for a `geojson` source, or a `geoDataClass` property) set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so.",
    "requirement": "/req/geopackage-styling/mapboxgl-style",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    231
+    291
    ],
    "evidence": [
-    "Text: “SHALL refer to a particular tileset by setting the `url` field”"
+    "Text: “SHALL refer to the data of a `source` by setting its `url` field”"
    ],
    "source": "reading",
    "quote_found": true,
@@ -691,7 +707,7 @@
    "requirement": "/req/geopackage-styling/mapboxgl-style",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    228
+    288
    ],
    "evidence": [
     "Referred to by `/req/geopackage-styling/mapboxgl-style`"
@@ -713,28 +729,10 @@
    "requirement": "/req/geopackage-styling/mapboxgl-style",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    230
+    290
    ],
    "evidence": [
     "Text: “Styling rules encode according to”"
-   ],
-   "source": "reading",
-   "quote_found": true,
-   "note": null,
-   "status": "open"
-  },
-  {
-   "id": "editorial/engineering-report",
-   "category": "editorial",
-   "document": "styling",
-   "summary": "A note refers to “the Future Work section of this Engineering Report”. This document is a Standard and has no Future Work section; the sentence is probably carried over from the RBT text the document was split from.",
-   "requirement": "/req/geopackage-styling/mapboxgl-style",
-   "file": "spec/styling/sections/06-styling.adoc",
-   "lines": [
-    240
-   ],
-   "evidence": [
-    "Text: “Future Work section of this Engineering Report”"
    ],
    "source": "reading",
    "quote_found": true,
@@ -749,7 +747,7 @@
    "requirement": "/req/geopackage-styling/mapboxgl-style",
    "file": "spec/styling/sections/06-styling.adoc",
    "lines": [
-    235
+    299
    ],
    "evidence": [
     "Text: “it does not however limit”"
@@ -781,7 +779,7 @@
    "requirement": null,
    "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
    "lines": [
-    45
+    46
    ],
    "evidence": [
     "Text: “to a `GeoDataClass` `type` of semantic annotation”"
@@ -817,7 +815,7 @@
    "requirement": "/req/geopackage-semantic/semantic-annotations",
    "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
    "lines": [
-    21
+    23
    ],
    "evidence": [
     "Text: `uri`, the resolvable URI for the semantic concept",
@@ -836,7 +834,7 @@
    "requirement": "/req/geopackage-semantic/sa-reference",
    "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
    "lines": [
-    50
+    51
    ],
    "evidence": [
     "SQL: `UNIQUE(table_name, key_column_name, key_value, sa_id)`"

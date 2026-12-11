@@ -46,6 +46,8 @@ SYMBOL_IMAGES = "/req/geopackage-styling/symbol-images"
 SYMBOL_CONTENT = "/req/geopackage-styling/symbol-content"
 FONTS = "/req/geopackage-styling/fonts"
 MAPBOXGL = "/req/geopackage-styling/mapboxgl-style"
+SYMBOL_STYLES = "/req/geopackage-styling/symbol-styles"
+GEODATACLASS_SOURCES = ("vector", "raster", "raster-dem")  # the sources that may set a `geoDataClass` property
 SA_REFERENCE = "/req/geopackage-semantic/sa-reference"
 URI_RECOMMENDATIONS = {"gpkgext_styles": "/rec/geopackage-styling/styles-uris",
                        "gpkgext_symbols": "/rec/geopackage-styling/symbol-uris"}
@@ -148,6 +150,15 @@ def mapbox_problem(data: bytes) -> tuple[dict | None, str | None]:
         return style, "lacks " + ", ".join((["`version: 8`"] if style.get("version") != 8 else [])
                                            + [f"`{k}`" for k in lacking])
     return style, None
+
+
+def source_field(source) -> str:
+    """The field of a Mapbox GL source that names the GeoDataClass (/mapboxgl-style part 2): `geoDataClass` where a
+    `vector`, `raster` or `raster-dem` source sets it, `data` for `geojson`, else `url`."""
+    kind = source.get("type") if isinstance(source, dict) else None
+    if kind in GEODATACLASS_SOURCES and isinstance(source, dict) and "geoDataClass" in source:
+        return "geoDataClass"
+    return "data" if kind == "geojson" else "url"
 
 
 class Validator:
@@ -303,16 +314,19 @@ class Validator:
             self.add(req, part, "BLOB columns", self.outcome(problems),
                      "The text says these are BLOBs." if problems else "The BLOB columns hold BLOBs.", problems)
 
-        problems = []
-        for c, tc in text.columns.items():
-            if tc.unique and not tc.primary_key and c in info:
-                problems += [f"{n} rows have `{c}` = {v!r}" for v, n in self.rows(
-                    f"SELECT {quote(c)}, count(*) FROM {quote(t)} WHERE {quote(c)} IS NOT NULL "
-                    f"GROUP BY {quote(c)} HAVING count(*) > 1")]
-        if any(tc.unique and not tc.primary_key for tc in text.columns.values()):
-            self.add(req, part, "unique values", self.outcome(problems),
-                     "The text says these values are unique." if problems else "The values the text calls unique are.",
-                     problems)
+        for unique_part in sorted({tc.unique_part or part for tc in text.columns.values()
+                                   if tc.unique and not tc.primary_key}):
+            problems, shown = [], []
+            for c, tc in text.columns.items():
+                if tc.unique and not tc.primary_key and (tc.unique_part or part) == unique_part and c in info:
+                    shown.append(c)
+                    problems += [f"{n} rows have `{c}` = {v!r}" for v, n in self.rows(
+                        f"SELECT {quote(c)}, count(*) FROM {quote(t)} WHERE {quote(c)} IS NOT NULL "
+                        f"GROUP BY {quote(c)} HAVING count(*) > 1")]
+            if shown:
+                self.add(req, unique_part, "unique values", self.outcome(problems),
+                         "The text says these values are unique." if problems
+                         else "The values the text calls unique are.", problems)
 
         for c, tc in text.columns.items():
             if not tc.optional and not tc.primary_key and c in info:
@@ -524,21 +538,32 @@ class Validator:
             classes = {u for (u,) in self.rows(
                 f"SELECT DISTINCT a.uri FROM {annotations} a JOIN {references} r ON r.sa_id = a.{self.key(annotations)}"
                 " WHERE lower(a.type) = 'geodataclass' AND a.uri IS NOT NULL")}
-        problems = []
+        problems, source_classes = [], {}  # source_classes: (row, source name) -> its GeoDataClass, where it has one
         for k, style in styles.items():
             sources = style.get("sources") if isinstance(style.get("sources"), dict) else {}
             for name, source in sources.items():
-                url = source.get("url") if isinstance(source, dict) else None
-                if not url:
-                    problems.append(f"row {k}: source `{name}` has no `url`")
-                elif url not in classes:
-                    problems.append(f"row {k}: source `{name}` has the `url` {url}, which annotates nothing here "
+                field = source_field(source)
+                value = source.get(field) if isinstance(source, dict) else None
+                if not value:
+                    problems.append(f"row {k}: source `{name}` has no `{field}`"
+                                    + (" (`geoDataClass` is for `vector`, `raster` and `raster-dem` sources)"
+                                       if isinstance(source, dict) and "geoDataClass" in source
+                                       and field != "geoDataClass" else ""))
+                elif not isinstance(value, str):
+                    problems.append(f"row {k}: source `{name}` has a `{field}` that is not a string")
+                elif value not in classes:
+                    problems.append(f"row {k}: source `{name}` has the `{field}` {value}, which annotates nothing here "
                                     "as a GeoDataClass")
+                else:
+                    source_classes[k, name] = value
         if styles:
-            self.add(MAPBOXGL, 2, "source url is a GeoDataClass", self.outcome(problems),
-                     "Sources whose `url` isn't a GeoDataClass that semantic annotations associate with data here "
-                     "(annotations of `type` GeoDataClass, the value 24-049 names in a note)." if problems
-                     else "Each source's `url` is a GeoDataClass that annotates data here.", problems)
+            self.add(MAPBOXGL, 2, "source refers to a GeoDataClass", self.outcome(problems),
+                     "Sources whose `url` (`data` for `geojson`, `geoDataClass` where a `vector`, `raster` or "
+                     "`raster-dem` source sets it) isn't a GeoDataClass that semantic annotations associate with "
+                     "data here (annotations of `type` GeoDataClass, the value 24-049 names in a note)." if problems
+                     else "Each source refers to a GeoDataClass that annotates data here, by `url`, `data` or "
+                     "`geoDataClass` as its type asks.", problems)
+        self.source_layers(styles, source_classes, present)
 
         content = "gpkgext_symbol_content"
         uris = {u for (u,) in self.rows(f"SELECT uri FROM {content}")} if content in present \
@@ -549,6 +574,188 @@ class Validator:
             self.add(MAPBOXGL, None, "sprite", "unspecified",
                      "`sprite` values that match no `gpkgext_symbol_content.uri`; the text suggests the match only "
                      "with an “e.g.” in /symbol-content.", unmatched)
+
+    def feature_types(self, geodataclass: str, present: set[str]) -> set[str]:
+        """The feature types of the data a GeoDataClass annotates (/mapboxgl-style part 3): the `table_name` of a
+        features row of `gpkg_contents`, the `name` of a `gpkgext_vt_layers` row, and the layers of a tile table."""
+        annotations, references = "gpkgext_semantic_annotations", "gpkgext_sa_reference"
+        vt = "gpkgext_vt_layers"
+        has_vt = vt in present and {"name", "table_name"} <= set(self.columns(vt))
+        types: set[str] = set()
+        for table, column, value in self.rows(
+                f"SELECT r.table_name, r.key_column_name, r.key_value FROM {references} r JOIN {annotations} a "
+                f"ON r.sa_id = a.{self.key(annotations)} WHERE lower(a.type) = 'geodataclass' AND a.uri = ?",
+                (geodataclass,)):
+            if table not in ("gpkg_contents", vt) or table not in present:
+                continue
+            info = self.columns(table)
+            target = "rowid" if isinstance(column, str) and column.lower() in ROWID else quote(column or "")
+            if target != "rowid" and column not in info:
+                continue
+            if table == vt:
+                types.update(n for (n,) in self.rows(f"SELECT name FROM {vt} WHERE {target} = ?", (value,)))
+            else:
+                for name, data_type in self.rows(f"SELECT table_name, data_type FROM gpkg_contents WHERE {target} = ?",
+                                                 (value,)):
+                    if data_type == "features":
+                        types.add(name)
+                    elif has_vt:
+                        types.update(n for (n,) in self.rows(f"SELECT name FROM {vt} WHERE table_name = ?", (name,)))
+        return types
+
+    def source_layers(self, styles: dict, source_classes: dict, present: set[str]) -> None:
+        """/mapboxgl-style parts 3 and 4: `source-layer` names a feature type of the source's GeoDataClass, and a
+        layer of a source with several feature types sets it."""
+        layers = [(k, layer, source_classes.get((k, layer.get("source"))))
+                  for k, style in styles.items() if isinstance(style.get("layers"), list)
+                  for layer in style["layers"] if isinstance(layer, dict)]
+        types: dict[str, set[str]] = {}
+        for _, _, cls in layers:
+            if cls and cls not in types:
+                types[cls] = self.feature_types(cls, present)
+
+        setting = [(k, layer, cls) for k, layer, cls in layers if "source-layer" in layer]
+        if not setting:
+            self.add(MAPBOXGL, 3, "source-layer", "not-applicable", "No layer sets `source-layer`.")
+        else:
+            problems, unknown = [], []
+            for k, layer, cls in setting:
+                where = f"row {k}: layer {layer.get('id')!r} has `source-layer` {layer['source-layer']!r}"
+                if not cls:
+                    unknown.append(f"{where}; its source doesn't refer to a GeoDataClass here")
+                elif not types[cls]:
+                    unknown.append(f"{where}; no feature types were found for {cls}")
+                elif layer["source-layer"] not in types[cls]:
+                    problems.append(f"{where}, which is not a feature type of {cls} "
+                                    f"({', '.join(sorted(types[cls])[:5])}{', …' if len(types[cls]) > 5 else ''})")
+            if len(unknown) < len(setting):
+                self.add(MAPBOXGL, 3, "source-layer is a feature type", self.outcome(problems),
+                         "`source-layer` values that aren't a feature type of the GeoDataClass of the layer's source."
+                         if problems else "Each `source-layer` is a feature type of its source's GeoDataClass.",
+                         problems)
+            if unknown:
+                self.add(MAPBOXGL, 3, "source-layer is a feature type", "not-checked",
+                         "Layers whose feature types couldn't be found.", unknown)
+
+        several = {c for c, t in types.items() if len(t) > 1}
+        if not several:
+            self.add(MAPBOXGL, 4, "source-layer where several feature types", "not-applicable",
+                     "No source's GeoDataClass has more than one feature type here.")
+            return
+        open_ = [f"row {k}: layer {layer.get('id')!r} of a source with {len(types[cls])} feature types" for k, layer, cls
+                 in layers if cls in several and "source-layer" not in layer]
+        if open_:
+            self.add(MAPBOXGL, 4, "source-layer where several feature types", "not-checked",
+                     "Layers without `source-layer` whose source has more than one feature type: whether such a layer "
+                     "portrays only one of them depends on its `filter` and the data, which isn't decided here.", open_)
+        else:
+            self.add(MAPBOXGL, 4, "source-layer where several feature types", "holds",
+                     "Every layer of a source with more than one feature type sets `source-layer`.")
+
+    def spec_sql(self, keyword: str) -> str | None:
+        """The example SQL of /symbol-styles whose title has `keyword`, as the snapshot has it."""
+        for example in (self.snapshot["requirements"].get(SYMBOL_STYLES) or {}).get("examples", []):
+            if keyword in example["title"]:
+                return example["sql"]
+        return None
+
+    def symbol_styles(self, present: set[str]) -> None:
+        """/symbol-styles, with the informative SQL that follows it: the view `style_symbols`, the lookup query and
+        the uniqueness query run as the text gives them, in a temporary view that leaves the file as it is."""
+        symbols, styles = "gpkgext_symbols", "gpkgext_styles"
+        annotations, references = "gpkgext_semantic_annotations", "gpkgext_sa_reference"
+        view, lookup, uniqueness = (self.spec_sql(k) for k in ("view", "looking up", "not unique"))
+        if symbols not in present or not {"id", "symbol"} <= set(self.columns(symbols)) or not (view and lookup
+                                                                                           and uniqueness):
+            self.add(SYMBOL_STYLES, None, "symbols", "not-applicable", f"There is no usable `{symbols}` table.")
+            return
+        associated = {annotations, references} <= present and {"sa_id", "table_name", "key_column_name", "key_value"} \
+            <= set(self.columns(references)) and {"id", "type"} <= set(self.columns(annotations))
+        if associated:
+            self.conn.execute(view.replace("CREATE VIEW", "CREATE TEMP VIEW", 1))
+        else:  # no annotations: no symbol is associated with a style
+            self.conn.execute("CREATE TEMP VIEW style_symbols AS SELECT NULL AS style_id, NULL AS symbol_id WHERE 0")
+        style_ids = [i for (i,) in self.rows(f"SELECT id FROM {styles}")] if styles in present \
+            and "id" in self.columns(styles) else []
+
+        # part 1: the symbols associated with Style annotations, and how
+        if not associated:
+            self.add(SYMBOL_STYLES, 1, "symbols of a style", "not-applicable",
+                     "There are no semantic annotations here, so no symbol is associated with a style.")
+        else:
+            found = self.rows("SELECT DISTINCT sy.sa_id, sy.key_value FROM gpkgext_sa_reference sy JOIN "
+                              "gpkgext_semantic_annotations a ON a.id = sy.sa_id AND a.type = 'Style' "
+                              "WHERE sy.table_name = 'gpkgext_symbols'")
+            other = [f"annotation {a}: a reference with key column {c!r}, key {v!r}" for a, c, v in self.rows(
+                "SELECT DISTINCT sy.sa_id, sy.key_column_name, sy.key_value FROM gpkgext_sa_reference sy JOIN "
+                "gpkgext_semantic_annotations a ON a.id = sy.sa_id AND a.type = 'Style' "
+                "WHERE sy.table_name = 'gpkgext_symbols' AND coalesce(sy.key_column_name, '') != 'id'")]
+            count = len(found)
+            self.add(SYMBOL_STYLES, 1, "symbols of a style", "not-checked",
+                     f"Which styles a symbol is meant for isn't recorded: {count} symbol reference(s) in Style "
+                     "annotations were found (through the view `style_symbols`, whose key column is `id`).")
+            if other:
+                self.add(SYMBOL_STYLES, 1, "key column of symbol references", "unspecified",
+                         "References to symbols in a Style annotation through another key column than `id`: the "
+                         "text allows any key column (`/req/geopackage-semantic/sa-reference`), the example view "
+                         "reads only `id`.", other)
+
+        # part 2: at most one Style annotation per style
+        if associated and styles in present:
+            many = self.rows("SELECT st.key_value, count(DISTINCT st.sa_id) FROM gpkgext_sa_reference st JOIN "
+                             "gpkgext_semantic_annotations a ON a.id = st.sa_id AND a.type = 'Style' "
+                             "WHERE st.table_name = 'gpkgext_styles' AND st.key_column_name = 'id' "
+                             "GROUP BY st.key_value HAVING count(DISTINCT st.sa_id) > 1")
+            problems = [f"style {k} is associated with {n} Style annotations" for k, n in many]
+            self.add(SYMBOL_STYLES, 2, "one Style annotation per style", self.outcome(problems),
+                     "Styles with more than one semantic annotation of the `Style` type." if problems
+                     else "No style has more than one semantic annotation of the `Style` type.", problems)
+
+            # part 3: exactly one style per Style annotation
+            bad = self.rows("SELECT a.id, count(DISTINCT CASE WHEN st.table_name = 'gpkgext_styles' "
+                            "AND st.key_column_name = 'id' THEN st.key_value END) AS n FROM "
+                            "gpkgext_semantic_annotations a LEFT JOIN gpkgext_sa_reference st ON st.sa_id = a.id "
+                            "WHERE a.type = 'Style' GROUP BY a.id HAVING n != 1")
+            kinds = self.rows("SELECT count(*) FROM gpkgext_semantic_annotations WHERE type = 'Style'")[0][0]
+            problems = [f"annotation {i} is associated with {n} styles" for i, n in bad]
+            if kinds:
+                self.add(SYMBOL_STYLES, 3, "one style per Style annotation", self.outcome(problems),
+                         "Semantic annotations of the `Style` type that are associated with no style, or with more "
+                         "than one." if problems
+                         else f"Each of the {kinds} semantic annotations of the `Style` type has exactly one style.",
+                         problems)
+            else:
+                self.add(SYMBOL_STYLES, 3, "one style per Style annotation", "not-applicable",
+                         "There are no semantic annotations of the `Style` type.")
+        else:
+            for part in (2, 3):
+                self.add(SYMBOL_STYLES, part, "Style annotations", "not-applicable",
+                         "There are no semantic annotations or no styles here.")
+
+        # part 4: a symbol with no Style annotation is available to every style (the lookup finds it, or the
+        # symbol of the same name that the style has of its own)
+        shared = self.rows("SELECT id, symbol FROM gpkgext_symbols WHERE id NOT IN (SELECT symbol_id FROM style_symbols "
+                           "WHERE symbol_id IS NOT NULL)")
+        if not shared or not style_ids:
+            self.add(SYMBOL_STYLES, 4, "shared symbols", "not-applicable",
+                     "There are no symbols without a Style annotation." if not shared else "There are no styles.")
+        else:
+            problems = [f"style {i}: the symbol {name!r} (id {sid}) is not found"
+                        for i in style_ids for sid, name in shared
+                        if not self.rows(lookup, {"style_id": i, "symbol": name})]
+            self.add(SYMBOL_STYLES, 4, "shared symbols", self.outcome(problems),
+                     "Symbols not associated with a Style annotation that the lookup doesn't find for a style."
+                     if problems else f"The lookup finds each of the {len(shared)} symbols without a Style annotation "
+                     f"for each of the {len(style_ids)} styles.", problems)
+
+        # part 5: the symbol names are unique per Style annotation, and among the symbols with none
+        duplicates = self.rows(uniqueness)
+        problems = [f"{n} symbols named {name!r} " + (f"for style {sid}" if sid is not None else
+                                                      "that have no Style annotation") for name, sid, n in duplicates]
+        self.add(SYMBOL_STYLES, 5, "symbol names are unique", self.outcome(problems),
+                 "Symbol names that occur more than once for a style, or among the symbols no Style annotation "
+                 "covers (the text's own query returns these rows)." if problems
+                 else "The text's own query for non-unique symbol names returns no rows.", problems)
 
     def sa_reference(self, present: set[str]) -> None:
         t = "gpkgext_sa_reference"
@@ -589,6 +796,7 @@ class Validator:
         self.symbol_images(present)
         self.style_sheets(present)
         self.mapboxgl(present)
+        self.symbol_styles(present)
         self.sa_reference(present)
         self.registration(present)
         self.conn.close()

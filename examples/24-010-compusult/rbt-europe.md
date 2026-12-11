@@ -4,17 +4,23 @@ Written by `uv run python -m gpkg_portrayal.describe` from `data/RBT_Europe.gpkg
 
 **Same run as the figures.** 26 of the 26 BLOBs in its portrayal tables have a size, to the byte, that the figures show for the same column (`gpkgext_stylesheets.stylesheet` 5 of 5; `gpkgext_symbol_content.content` 5 of 5; `gpkgext_fonts.font` 3 of 3; `gpkgext_fonts.glyphs` 13 of 13).
 
-**Validator results.** Checked against `opengeospatial/geopackage` main at 2e39d18: 41 holds, 5 differs, 3 unspecified, 4 not-checked. All but *holds*:
+**Validator results.** Checked against `opengeospatial/geopackage` origin/main at 57df403: 43 holds, 7 differs, 3 unspecified, 2 not-applicable, 6 not-checked. All but *holds*:
 
 - *differs*: /req/geopackage-styling/styles part 1, `uri` is a URI. Values of `gpkgext_styles.uri` that aren't URIs. For example: …/WebEnterpriseSuite/wes/support/common/GPKGUpload/hFE2WZRP_fxYB_XjzC_D094_S3ozZ6B23B3L/RBT-TLM-SATELLITE-3395.json
 - *not-checked*: /req/geopackage-styling/styles part 1, `uri` resolves. Whether the values of `gpkgext_styles.uri` resolve: run with --resolve.
 - *unspecified*: /req/geopackage-styling/symbols part 1, extra columns. Columns of `gpkgext_symbols` the text doesn't list: title. (finding `columns/gpkgext_symbols/title`)
 - *differs*: /req/geopackage-styling/symbols part 1, `uri` is a URI. Values of `gpkgext_symbols.uri` that aren't URIs. For example: row 1: 'aerial-tower-communication'
 - *not-checked*: /req/geopackage-styling/symbols part 1, `uri` resolves. Whether the values of `gpkgext_symbols.uri` resolve: run with --resolve.
+- *differs*: /req/geopackage-styling/symbols part 2, unique values. The text says these values are unique. For example: 5 rows have `uri` = 'aerial-tower-communication'
 - *differs*: /rec/geopackage-styling/symbol-uris part 2, unique URIs. URIs that are not unique. For example: 5 rows have 'aerial-tower-communication'
+- *not-checked*: /req/geopackage-styling/symbol-styles part 1, symbols of a style. Which styles a symbol is meant for isn't recorded: 0 symbol reference(s) in Style annotations were found (through the view `style_symbols`, whose key column is `id`).
+- *not-applicable*: /req/geopackage-styling/symbol-styles part 3, one style per Style annotation. There are no semantic annotations of the `Style` type.
+- *differs*: /req/geopackage-styling/symbol-styles part 5, symbol names are unique. Symbol names that occur more than once for a style, or among the symbols no Style annotation covers (the text's own query returns these rows). For example: 5 symbols named 'aerial-tower-communication' that have no Style annotation
 - *unspecified*: /req/geopackage-styling/fonts part 1, NULL values. `font` is NULL in 10 rows; the text doesn't call it optional. For example: row 1 (finding `nullable/gpkgext_fonts/font`)
 - *differs*: /req/geopackage-styling/fonts part 1, font is TrueType or OpenType. Fonts that are neither TrueType nor OpenType. For example: row 11: an HTML page titled “fonts/noto-sans/NotoSans-Bold.ttf at master · openmaptiles/fonts · GitHub”, gzipped
-- *differs*: /req/geopackage-styling/mapboxgl-style part 2, source url is a GeoDataClass. Sources whose `url` isn't a GeoDataClass that semantic annotations associate with data here (annotations of `type` GeoDataClass, the value 24-049 names in a note). For example: …//tileserver-rbt-agc-dev.apps.kubic.dev.ngaxc.net/data/CULTURAL.json, which annotates nothing here as a GeoDataClass
+- *differs*: /req/geopackage-styling/mapboxgl-style part 2, source refers to a GeoDataClass. Sources whose `url` (`data` for `geojson`, `geoDataClass` where a `vector`, `raster` or `raster-dem` source sets it) isn't a GeoDataClass that semantic annotations associate with data here (annotations of `type` GeoDataClass, the value 24-049 names in a note). For example: …//tileserver-rbt-agc-dev.apps.kubic.dev.ngaxc.net/data/CULTURAL.json, which annotates nothing here as a GeoDataClass
+- *not-checked*: /req/geopackage-styling/mapboxgl-style part 3, source-layer is a feature type. Layers whose feature types couldn't be found. For example: row 1: layer 'forest' has `source-layer` 'forest'; its source doesn't refer to a GeoDataClass here
+- *not-applicable*: /req/geopackage-styling/mapboxgl-style part 4, source-layer where several feature types. No source's GeoDataClass has more than one feature type here.
 - *not-checked*: /req/geopackage-semantic/semantic-annotations part 1, `uri` resolves. Whether the values of `gpkgext_semantic_annotations.uri` resolve: run with --resolve.
 - *not-checked*: GeoPackage 1.4, gdal validate_gpkg. GDAL's validate_gpkg.py stopped: foreign key mismatch - "gpkgext_content_types" referencing "gpkg_contents"
 - *unspecified*: GeoPackage 1.4 Req 59, extension name. Registered as `nsg_rbt`: the documents don't name their extensions. (finding `extension-declaration/styling`)

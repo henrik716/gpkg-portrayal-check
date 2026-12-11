@@ -141,3 +141,14 @@ def test_undefined_xrefs(tmp_path):
 
 def test_fixture_xrefs_resolve(snapshot):
     assert snapshot["documents"]["demo"]["undefined_xrefs"] == {}
+
+
+def test_queries_that_need_other_examples_tables_run_in_context():
+    requirements = {"/req/a": {"examples": [
+        {"runs": False, "error": "no such table: t", "sql": "SELECT * FROM t WHERE x = :x"},
+        {"runs": True, "tables": {"t": {}}, "sql": "CREATE TABLE t (x)"},
+        {"runs": False, "error": "near \"SELEKT\": syntax error", "sql": "SELEKT"}]}}
+    er.retry_in_context(requirements)
+    first, _, last = requirements["/req/a"]["examples"]
+    assert first["runs"] is True and first["in_context"] is True and "error" not in first
+    assert last["runs"] is False

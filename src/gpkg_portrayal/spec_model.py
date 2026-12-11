@@ -21,6 +21,8 @@ BLOB = re.compile(r"\bBLOB\b")
 # "a resolvable name to uniquely reference a … entry" makes the column unique; "the value of the key column
 # that uniquely identifies the row" (24-049) is about another table's key, so "that uniquely" doesn't count.
 UNIQUE = re.compile(r"\bunique\b|(?<!\bthat )\buniquely\b", re.IGNORECASE)
+# "The `uri` of a symbol SHALL be unique within the `gpkgext_symbols` table": a part of its own, not a bullet
+UNIQUE_PART = re.compile(r"The `(\w+)` of an? [\w ]+? SHALL be unique within the `(\w+)` table", re.IGNORECASE)
 AUTOINCREMENT = re.compile(r"\bAUTOINCREMENT\b", re.IGNORECASE)
 CREATE_TABLE = re.compile(r"(?=\bCREATE\s+TABLE\b)", re.IGNORECASE)
 
@@ -34,6 +36,7 @@ class TextColumn:
     optional: bool
     blob: bool
     unique: bool
+    unique_part: int | None = None  # the part that says so, when it isn't the one that lists the columns
 
 
 @dataclass
@@ -90,6 +93,10 @@ def text_tables(snapshot: dict) -> dict[str, TextTable]:
                         foreign_key=fk[1] if fk else None, optional=bool(OPTIONAL.search(text)),
                         blob=bool(BLOB.search(text)), unique=bool(UNIQUE.search(text)))
             tables[table] = TextTable(table, req["document"], ident, number, columns)
+            for other, other_part in enumerate(req["parts"], start=1):
+                for m in UNIQUE_PART.finditer(other_part["text"]):
+                    if m[2] == table and m[1] in columns and not columns[m[1]].unique:
+                        columns[m[1]].unique, columns[m[1]].unique_part = True, other
     return tables
 
 

@@ -86,14 +86,8 @@ file = "spec/styling/sections/06-styling.adoc"
 quote = "it does not however limit"
 summary = "“However, it does not however limit” has “however” twice."
 
-[[reading]]
-id = "editorial/engineering-report"
-category = "editorial"
-document = "styling"
-requirement = "/req/geopackage-styling/mapboxgl-style"
-file = "spec/styling/sections/06-styling.adoc"
-quote = "Future Work section of this Engineering Report"
-summary = "A note refers to “the Future Work section of this Engineering Report”. This document is a Standard and has no Future Work section; the sentence is probably carried over from the RBT text the document was split from."
+# editorial/engineering-report ("the Future Work section of this Engineering Report") is resolved: the note
+# was replaced when the `geoDataClass` property was adopted (opengeospatial/geopackage#698, 4f3ccaa).
 
 [[reading]]
 id = "editorial/defines-of"
@@ -134,8 +128,8 @@ category = "missing"
 document = "styling"
 requirement = "/req/geopackage-styling/mapboxgl-style"
 file = "spec/styling/sections/06-styling.adoc"
-quote = "SHALL refer to a particular tileset by setting the `url` field"
-summary = "The only link described from a style to the data it portrays is the Mapbox GL source `url` set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so."
+quote = "SHALL refer to the data of a `source` by setting its `url` field"
+summary = "The only link described from a style to the data it portrays is the Mapbox GL source's `url` (`data` for a `geojson` source, or a `geoDataClass` property) set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so."
 
 [[reading]]
 id = "missing/encoding-clauses"

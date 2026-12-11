@@ -1,7 +1,7 @@
 {
- "branch": "main",
- "commit": "2e39d18",
- "commit_sha": "2e39d1869a6a815a6ba8f066749490705a167454",
+ "branch": "origin/main",
+ "commit": "57df403",
+ "commit_sha": "57df403874208ec366ffdc8fa8c3d875b67f929b",
  "uncommitted_changes": false,
  "documents": {
   "styling": {
@@ -19,6 +19,15 @@
     "spec/styling/sections/04-terms_and_definitions.adoc",
     "spec/styling/sections/05-overview.adoc",
     "spec/styling/sections/06-styling.adoc",
+    "spec/styling/sections/examples/gpkgext_styles.adoc",
+    "spec/styling/sections/examples/gpkg_contents.adoc",
+    "spec/styling/sections/examples/gpkgext_semantic_annotations.adoc",
+    "spec/styling/sections/examples/gpkgext_sa_reference.adoc",
+    "spec/styling/sections/examples/gpkgext_symbols.adoc",
+    "spec/styling/sections/examples/gpkgext_symbol_images.adoc",
+    "spec/styling/sections/examples/gpkgext_symbol_content.adoc",
+    "spec/styling/sections/examples/gpkgext_fonts.adoc",
+    "spec/styling/sections/examples/gpkgext_stylesheets.adoc",
     "spec/styling/sections/aa-ats.adoc",
     "spec/styling/sections/ah-history.adoc",
     "spec/styling/sections/az-bibliography.adoc"
@@ -40,6 +49,8 @@
     "spec/semantic-annotations/sections/04-terms_and_definitions.adoc",
     "spec/semantic-annotations/sections/05-overview.adoc",
     "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
+    "spec/semantic-annotations/sections/examples/gpkgext_semantic_annotations.adoc",
+    "spec/semantic-annotations/sections/examples/gpkgext_sa_reference.adoc",
     "spec/semantic-annotations/sections/aa-ats.adoc",
     "spec/semantic-annotations/sections/ah-history.adoc",
     "spec/semantic-annotations/sections/az-bibliography.adoc"
@@ -56,7 +67,7 @@
    "document": "styling",
    "kind": "requirement",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 11,
+   "line": 13,
    "section": "Styling Requirements",
    "description": "For defining styles",
    "parts": [
@@ -100,7 +111,7 @@
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_styles` table",
-     "line": 21,
+     "line": 23,
      "sql": "CREATE TABLE gpkgext_styles (\n   id INTEGER PRIMARY KEY,\n   style TEXT NOT NULL,\n   description TEXT,\n   uri TEXT,\n   UNIQUE(uri)\n)",
      "runs": true,
      "tables": {
@@ -152,7 +163,7 @@
    "document": "styling",
    "kind": "recommendation",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 38,
+   "line": 39,
    "section": "Styling Requirements",
    "description": "Guidance on style URIs",
    "parts": [
@@ -174,7 +185,7 @@
    "document": "styling",
    "kind": "requirement",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 48,
+   "line": 58,
    "section": "Styling Requirements",
    "description": "For encoding style sheets",
    "parts": [
@@ -218,7 +229,7 @@
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_stylesheets` table",
-     "line": 58,
+     "line": 68,
      "sql": "CREATE TABLE gpkgext_stylesheets (\n   id INTEGER PRIMARY KEY,\n   style_id INTEGER REFERENCES gpkgext_styles,\n   format TEXT NOT NULL,\n   stylesheet BLOB NOT NULL,\n   UNIQUE(style_id, format)\n)",
      "runs": true,
      "tables": {
@@ -277,7 +288,7 @@
    "document": "styling",
    "kind": "requirement",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 75,
+   "line": 84,
    "section": "Styling Requirements",
    "description": "For defining symbols",
    "parts": [
@@ -316,13 +327,16 @@
        "text": "a resolvable URI"
       }
      ]
+    },
+    {
+     "text": "The `uri` of a symbol SHALL be unique within the `gpkgext_symbols` table."
     }
    ],
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_symbols` table",
-     "line": 85,
-     "sql": "CREATE TABLE gpkgext_symbols (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   uri TEXT,\n   symbol TEXT NOT NULL,\n   title TEXT NOT NULL,\n   description TEXT\n)",
+     "line": 95,
+     "sql": "CREATE TABLE gpkgext_symbols (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   uri TEXT,\n   symbol TEXT NOT NULL, -- unique per Style annotation, see /req/geopackage-styling/symbol-styles\n   title TEXT NOT NULL,\n   description TEXT,\n   UNIQUE(uri)\n)",
      "runs": true,
      "tables": {
       "gpkgext_symbols": {
@@ -364,7 +378,11 @@
         }
        ],
        "foreign_keys": [],
-       "unique": []
+       "unique": [
+        [
+         "uri"
+        ]
+       ]
       }
      }
     }
@@ -376,7 +394,7 @@
    "document": "styling",
    "kind": "recommendation",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 102,
+   "line": 112,
    "section": "Styling Requirements",
    "description": "Guidance on symbol URIs",
    "parts": [
@@ -394,11 +412,65 @@
    "references": [],
    "metadata": {}
   },
+  "/req/geopackage-styling/symbol-styles": {
+   "document": "styling",
+   "kind": "requirement",
+   "file": "spec/styling/sections/06-styling.adoc",
+   "line": 125,
+   "section": "Styling Requirements",
+   "description": "For associating symbols with the styles they belong to",
+   "parts": [
+    {
+     "text": "A symbol meant only for particular styles SHALL be associated with the semantic annotation of the `Style` type of each of those styles, through `gpkgext_sa_reference` rows (`/req/geopackage-semantic/sa-reference`)."
+    },
+    {
+     "text": "A style SHALL be associated with at most one semantic annotation of the `Style` type, through a `gpkgext_sa_reference` row for its row in `gpkgext_styles`."
+    },
+    {
+     "text": "A semantic annotation of the `Style` type SHALL be associated with exactly one style."
+    },
+    {
+     "text": "A symbol not associated with any semantic annotation of the `Style` type SHALL be available to all styles."
+    },
+    {
+     "text": "The `symbol` value SHALL be unique among the symbols associated with the same semantic annotation of the `Style` type, and unique among the symbols not associated with any semantic annotation of the `Style` type."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Example SQL statement for creating a view of the symbols associated with each style (informative)",
+     "line": 139,
+     "sql": "CREATE VIEW style_symbols AS\nSELECT st.key_value AS style_id, sy.key_value AS symbol_id\nFROM gpkgext_sa_reference st\nJOIN gpkgext_sa_reference sy ON sy.sa_id = st.sa_id\nJOIN gpkgext_semantic_annotations a ON a.id = st.sa_id AND a.type = 'Style'\nWHERE st.table_name = 'gpkgext_styles'  AND st.key_column_name = 'id'\n  AND sy.table_name = 'gpkgext_symbols' AND sy.key_column_name = 'id';",
+     "runs": true,
+     "tables": {}
+    },
+    {
+     "title": "Example SQL query for looking up the symbol a style uses for a symbol name, with `:style_id` and `:symbol` as parameters (informative)",
+     "line": 151,
+     "sql": "SELECT s.id FROM gpkgext_symbols s\nLEFT JOIN style_symbols ss ON ss.symbol_id = s.id AND ss.style_id = :style_id\nWHERE s.symbol = :symbol\n  AND (ss.style_id IS NOT NULL\n       OR s.id NOT IN (SELECT symbol_id FROM style_symbols))\nORDER BY ss.style_id IS NULL\nLIMIT 1;",
+     "runs": true,
+     "tables": {},
+     "in_context": true
+    },
+    {
+     "title": "Example SQL query for listing the symbol names that are not unique as `/req/geopackage-styling/symbol-styles` requires; it returns no rows when they are (informative)",
+     "line": 163,
+     "sql": "SELECT s.symbol, ss.style_id, count(*)\nFROM gpkgext_symbols s\nLEFT JOIN style_symbols ss ON ss.symbol_id = s.id\nGROUP BY s.symbol, ss.style_id HAVING count(*) > 1;",
+     "runs": true,
+     "tables": {},
+     "in_context": true
+    }
+   ],
+   "references": [
+    "/req/geopackage-semantic/sa-reference"
+   ],
+   "metadata": {}
+  },
   "/req/geopackage-styling/symbol-images": {
    "document": "styling",
    "kind": "requirement",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 113,
+   "line": 176,
    "section": "Styling Requirements",
    "description": "For defining symbols",
    "parts": [
@@ -452,7 +524,7 @@
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_symbol_images` table",
-     "line": 124,
+     "line": 187,
      "sql": "CREATE TABLE gpkgext_symbol_images (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   symbol_id INTEGER NOT NULL REFERENCES gpkgext_symbols,\n   content_id INTEGER NOT NULL REFERENCES gpkgext_symbol_content,\n   width INTEGER,\n   height INTEGER,\n   offset_x INTEGER,\n   offset_y INTEGER,\n   pixel_ratio INTEGER\n)",
      "runs": true,
      "tables": {
@@ -539,7 +611,7 @@
    "document": "styling",
    "kind": "requirement",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 148,
+   "line": 210,
    "section": "Styling Requirements",
    "description": "For defining symbols",
    "parts": [
@@ -583,7 +655,7 @@
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_symbol_content` table",
-     "line": 158,
+     "line": 220,
      "sql": "CREATE TABLE gpkgext_symbol_content (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   format TEXT NOT NULL,\n   content BLOB NOT NULL,\n   uri TEXT NOT NULL\n)",
      "runs": true,
      "tables": {
@@ -631,7 +703,7 @@
    "document": "styling",
    "kind": "requirement",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 181,
+   "line": 242,
    "section": "Fonts Requirements",
    "description": "For optionally including fonts",
    "parts": [
@@ -678,7 +750,7 @@
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_fonts` table",
-     "line": 192,
+     "line": 253,
      "sql": "CREATE TABLE gpkgext_fonts(\n   id INTEGER PRIMARY KEY,\n   name TEXT UNIQUE,\n   font BLOB,\n   glyphs BLOB\n)",
      "runs": true,
      "tables": {
@@ -730,7 +802,7 @@
    "document": "styling",
    "kind": "requirement",
    "file": "spec/styling/sections/06-styling.adoc",
-   "line": 228,
+   "line": 288,
    "section": "Mapbox GL Styling Specification Requirements",
    "description": "For including MapboxGL style sheets",
    "parts": [
@@ -738,7 +810,13 @@
      "text": "Styling rules encode according to the MapboxGL style sheets SHALL be included in the `gpkgext_stylesheets` table."
     },
     {
-     "text": "The MapboxGL style sheet SHALL refer to a particular tileset by setting the `url` field of a `source` to the GeoDataClass of that tileset, as associated using a `GeoDataClass` type of semantic annotations (`/req/geopackage-styling/semantic-annotations`)."
+     "text": "The MapboxGL style sheet SHALL refer to the data of a `source` by setting its `url` field (its `data` field for a `geojson` source) to the GeoDataClass of that data, or, for a `vector`, `raster` or `raster-dem` source, by setting a `geoDataClass` property of the `source` to it, as associated using a `GeoDataClass` type of semantic annotations (`/req/geopackage-styling/semantic-annotations`)."
+    },
+    {
+     "text": "When a layer sets `source-layer`, its value SHALL be the name of a feature type of the GeoDataClass of the layer's source: its `gpkg_contents.table_name` for a features table or view, its `gpkgext_vt_layers.name` for a vector tiles layer."
+    },
+    {
+     "text": "If the GeoDataClass of a layer's source has more than one feature type in the GeoPackage and the layer portrays only one of them, the layer SHALL set `source-layer`."
     }
    ],
    "examples": [],
@@ -771,7 +849,7 @@
    "document": "semantic-annotations",
    "kind": "requirement",
    "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
-   "line": 21,
+   "line": 23,
    "section": "Semantic Annotations Requirements",
    "description": "For defining semantic annotations",
    "parts": [
@@ -822,7 +900,7 @@
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_semantic_annotations` table",
-     "line": 32,
+     "line": 34,
      "sql": "CREATE TABLE gpkgext_semantic_annotations (\n   id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n   type TEXT NOT NULL, title TEXT NOT NULL,\n   description TEXT,\n   uri TEXT\n)",
      "runs": true,
      "tables": {
@@ -877,7 +955,7 @@
    "document": "semantic-annotations",
    "kind": "requirement",
    "file": "spec/semantic-annotations/sections/06-semantic-annotations.adoc",
-   "line": 50,
+   "line": 51,
    "section": "Semantic Annotations Requirements",
    "description": "For associating semantic annotations",
    "parts": [
@@ -921,7 +999,7 @@
    "examples": [
     {
      "title": "Example SQL statement for creating the `gpkgext_sa_reference` table",
-     "line": 60,
+     "line": 61,
      "sql": "CREATE TABLE gpkgext_sa_reference (\n   table_name TEXT NOT NULL,\n   key_column_name TEXT NOT NULL,\n   key_value INTEGER NOT NULL,\n   sa_id INTEGER NOT NULL REFERENCES gpkgext_semantic_annotations,\n   UNIQUE(table_name, key_column_name, key_value, sa_id)\n)",
      "runs": true,
      "tables": {

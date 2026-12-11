@@ -234,6 +234,32 @@ def run_sql(sql: str) -> dict:
     return {"runs": True, "tables": tables}
 
 
+def retry_in_context(requirements: dict[str, dict]) -> None:
+    """Queries and views that name tables other examples create don't run in an empty database. Try each
+    such example again, in order, in a database holding the tables every example that creates one makes; the
+    ones that then run are marked `in_context`. (Queries with parameters run with the parameters unbound.)"""
+    examples = [e for r in requirements.values() for e in r["examples"]]
+    failed = [e for e in examples if not e["runs"] and "no such" in e.get("error", "")]
+    if not failed:
+        return
+    con = sqlite3.connect(":memory:")
+    try:
+        for e in examples:
+            if e["runs"] and e["tables"]:
+                con.executescript(e["sql"])
+        for e in examples:
+            if e["runs"] and not e["tables"] or e in failed:
+                try:
+                    con.executescript(e["sql"])
+                except sqlite3.Error:
+                    continue
+                if e in failed:
+                    e.pop("error", None)
+                    e.update({"runs": True, "tables": {}, "in_context": True})
+    finally:
+        con.close()
+
+
 def parse_file(path: Path, rel: str) -> list[dict]:
     """The blocks of one file, each with the section it is in and the example SQL that follows it."""
     lines = read_lines(path)
@@ -317,6 +343,7 @@ def extract(repo: Path, specs: list[str]) -> dict:
                 }
                 if block["identifier_key"] != "identifier":
                     requirements[ident]["identifier_key"] = block["identifier_key"]
+    retry_in_context(requirements)
     undefined: dict[str, list[str]] = {}
     for ident, req in requirements.items():
         for ref in req["references"]:

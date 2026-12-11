@@ -9,7 +9,8 @@ The base GeoPackage is a GeoPackage 1.4 with one feature table (`places`, two po
 the DDL of the GeoPackage 1.4 specification (Annex C). The portrayal tables (24-050) and the semantic
 annotation tables (24-049) are created with the documents' own example SQL, taken from the snapshot, and hold
 one style: a Mapbox GL style sheet whose source `url` is a GeoDataClass that annotates `places`, two symbols
-(an SVG, and a PNG sprite sheet with both), and one font. The font is a stub: it has the TrueType signature and
+(an SVG, and a PNG sprite sheet with both; `marker` is tied to the style by an annotation of the `Style` type,
+`square` is shared), and one font. The font is a stub: it has the TrueType signature and
 nothing else. The extension tables are registered in `gpkg_extensions` under provisional names, because
 24-050 and 24-049 don't name their extensions.
 
@@ -98,6 +99,7 @@ PLACES = [("point 1", 9.80, 61.90), ("point 2", 9.85, 61.95)]
 # Names and URIs of the example style; example.org is reserved for examples.
 GEODATACLASS = "https://example.org/geodataclass/places"
 STYLE_URI = f"gpkgstyle::{GEODATACLASS}::example::default"
+STYLE_ANNOTATION_URI = "https://example.org/style/default"
 SPRITE_URI = "sprites/default"
 EXTENSION_NAMES = {"styling": "draft_portrayal", "semantic-annotations": "draft_semantic_annotations"}
 SVG_MARKER = (b'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">'
@@ -160,7 +162,7 @@ def example_sql(snapshot: dict) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {name: [] for name in snapshot["documents"]}
     for req in snapshot["requirements"].values():
         for example in req["examples"]:
-            if example["runs"]:
+            if example["runs"] and not example.get("in_context"):  # queries only run once every table is there
                 out[req["document"]].append(example["sql"])
     return out
 
@@ -236,6 +238,14 @@ def build_base(path: Path, snapshot: dict | None = None) -> Path:
                                               "key_value": places_rowid, "sa_id": annotation})
         insert(conn, "gpkgext_sa_reference", {"table_name": "gpkgext_styles", "key_column_name": "id",
                                               "key_value": style, "sa_id": annotation})
+        # The style's own annotation of the `Style` type: it ties the style to the symbol only it uses (`marker`);
+        # `square` has no such annotation and is available to every style (/symbol-styles).
+        style_annotation = insert(conn, "gpkgext_semantic_annotations", {
+            "id": 2, "type": "Style", "title": "Default style", "description": "The style and its own symbols",
+            "uri": STYLE_ANNOTATION_URI})
+        for table, key in (("gpkgext_styles", style), ("gpkgext_symbols", symbols["marker"])):
+            insert(conn, "gpkgext_sa_reference", {"table_name": table, "key_column_name": "id", "key_value": key,
+                                                  "sa_id": style_annotation})
         conn.commit()
     return path
 
