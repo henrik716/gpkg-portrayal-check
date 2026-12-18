@@ -30,16 +30,13 @@ CSS = """
 .ctas { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
 .btn { display:inline-block; padding:9px 16px; border-radius:8px; font-weight:600; text-decoration:none; border:1px solid var(--line);
   background:var(--card); color:var(--fg); }
-.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-:root[data-theme="dark"] .btn.primary { color:#1f2328; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color:#1f2328; } }
-.btn:hover { filter:brightness(1.05); color:inherit; } .btn.primary:hover { color:#fff; }
+.btn.primary { background:var(--accent-fill); border-color:var(--accent-fill); color:#fff; }
+.btn:hover { border-color:var(--accent); color:var(--accent); }
+.btn.primary:hover { background:var(--accent-hover); border-color:var(--accent-hover); color:#fff; }
 .callouts { list-style:none; padding:0; margin:12px 0 0; display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:6px 18px; font-size:13.5px; }
 .callouts li { display:flex; gap:8px; align-items:flex-start; }
-.num { flex:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--accent);
+.num { flex:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--accent-fill);
   color:#fff; font-size:11.5px; font-weight:600; margin-top:1px; }
-:root[data-theme="dark"] .num { color:#1f2328; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .num { color:#1f2328; } }
 .section-title { font-size:21px; margin: 36px 0 4px; }
 .section-lead { color:var(--muted); margin:0 0 14px; max-width:860px; }
 .flow { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:14px; position:relative; }
@@ -92,7 +89,7 @@ CSS = """
 .pr .st.merged { color:var(--muted); } .pr .st.open { color:var(--accent); }
 .progress { display:flex; height:8px; border-radius:99px; overflow:hidden; background:var(--line); margin:4px 0 0; }
 .progress span { display:block; height:100%; }
-.progress .m { background:var(--muted); } .progress .o { background:var(--accent); }
+.progress .m { background:var(--muted); } .progress .o { background:var(--accent-fill); }
 .twocol { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:14px; }
 @media (max-width: 800px) { .twocol { grid-template-columns: 1fr; } }
 .twocol .card { margin:0; }
@@ -158,7 +155,7 @@ def icon(name: str, x: float, y: float, size: float = 24) -> str:
 
 
 def callout(n: int, x: float, y: float) -> str:
-    return (f'<g class="callout"><circle cx="{x}" cy="{y}" r="11" fill="#b45309" stroke="#fff" stroke-width="2"/>'
+    return (f'<g class="callout"><circle cx="{x}" cy="{y}" r="11" style="fill:var(--accent-fill)" stroke="#fff" stroke-width="2"/>'
             f'<text x="{x}" y="{y + 4}" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600">{n}</text></g>')
 
 

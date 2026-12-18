@@ -41,13 +41,15 @@ SHOWN_KINDS = ("requirement", "recommendation", "permission")
 SET_ASIDE = {"intended", "explained"}
 
 CSS = """@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap');
-:root { color-scheme: light; --bg:#fbfaf7; --fg:#1f2328; --muted:#5b6370; --card:#fff; --line:#e3e0d8; --accent:#b45309;
-  --accent-bg:#fffbeb; --badge-bg:#fde68a; --badge-fg:#92400e; --differs:#b03a2e; }
+:root { color-scheme: light; --bg:#fbfaf7; --fg:#1f2328; --muted:#5b6370; --card:#fff; --line:#e3e0d8;
+  --accent:#4c33a2; --accent-fill:#3b178c; --accent-hover:#32127a; --accent-bg:#f2f2ff;
+  --badge-bg:#e6e5ff; --badge-fg:#32127a; --differs:#b03a2e; --unspecified:#b45309; }
 :root[data-theme="dark"] { color-scheme: dark; --bg:#16181d; --fg:#e8e6e1; --muted:#a3a9b3; --card:#1f2229; --line:#30343c;
-  --accent:#fbbf24; --accent-bg:#422006; --badge-bg:#78350f; --badge-fg:#fde68a; --differs:#f28b82; }
+  --accent:#b3aef5; --accent-fill:#614cbd; --accent-hover:#4c33a2; --accent-bg:#1e0d4e;
+  --badge-bg:#32127a; --badge-fg:#e6e5ff; --differs:#f28b82; --unspecified:#fbbf24; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg:#16181d; --fg:#e8e6e1;
-  --muted:#a3a9b3; --card:#1f2229; --line:#30343c; --accent:#fbbf24; --accent-bg:#422006; --badge-bg:#78350f;
-  --badge-fg:#fde68a; --differs:#f28b82; } }
+  --muted:#a3a9b3; --card:#1f2229; --line:#30343c; --accent:#b3aef5; --accent-fill:#614cbd; --accent-hover:#4c33a2;
+  --accent-bg:#1e0d4e; --badge-bg:#32127a; --badge-fg:#e6e5ff; --differs:#f28b82; --unspecified:#fbbf24; } }
 * { box-sizing: border-box; }
 [id] { scroll-margin-top: 64px; }
 body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -75,7 +77,7 @@ ul.parts { margin: 4px 0 8px; padding-left: 18px; } ul.parts ul { padding-left: 
   background: var(--badge-bg); color: var(--badge-fg); margin-right: 6px; }
 .out { display:inline-block; font-size: 11.5px; font-weight: 600; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); margin-right: 6px; }
 .out.differs { color: var(--differs); border-color: var(--differs); }
-.out.unspecified { color: var(--accent); border-color: var(--accent); }
+.out.unspecified { color: var(--unspecified); border-color: var(--unspecified); }
 .out.holds, .out.not-checked, .out.not-applicable { color: var(--muted); }
 .sub.addressed { color: var(--accent); }
 .answer { margin: 6px 0 12px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 6px 6px 0; font-size: 13.5px; }
