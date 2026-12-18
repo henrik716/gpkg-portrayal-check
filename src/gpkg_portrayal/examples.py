@@ -112,6 +112,15 @@ def counts(grouped: list[Grouped]) -> str:
     return ", ".join(f"{c[o]} {o}" for o in OUTCOMES if c[o]) or "none"
 
 
+def hide_hosts(text: str, meta: dict) -> str:
+    """The text with the start of URLs listed in `hide_hosts` shown as "…", e.g. "…/data/CULTURAL.json"."""
+    for host in meta.get("hide_hosts", []):
+        netloc = re.sub(r"^[a-z]+://", "", host).rstrip("/")
+        # also where a value was already cut short to its end ("…//host/…", without the scheme)
+        text = re.sub(r"…?(?:[a-z]+:)?//" + re.escape(netloc) + "/", "…/", text)
+    return text
+
+
 ANSWER = re.compile(r"^- Question (\d+): (.+)$", re.MULTILINE)
 
 
@@ -225,7 +234,7 @@ def render(folder: Path, meta: dict, snapshot: dict, grouped: list[Grouped]) -> 
         f"uv run python -m gpkg_portrayal.examples {folder.name}              # this page",
         "```",
     ]
-    return "\n".join(out) + "\n"
+    return hide_hosts("\n".join(out) + "\n", meta)
 
 
 def run(name: str, out: Path | None = None) -> tuple[Path, list[str]]:

@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gpkg_portrayal import build, home, visuals
-from gpkg_portrayal.examples import Grouped, answers, group, load_example
+from gpkg_portrayal.examples import Grouped, answers, group, hide_hosts, load_example
 from gpkg_portrayal.findings import JSON_OUT as FINDINGS_JSON
 from gpkg_portrayal.spec_model import load_snapshot
 from gpkg_portrayal.validate import Result, validate
@@ -683,7 +683,7 @@ belong to the RBT profile or to vector tiles, which 24-050 doesn't cover.</p><di
 {includes}"""
     return page("examples.html", f"{meta['title']}, checked against 24-050",
                 "The tables of an RBT GeoPackage from the 2024 code sprint (OGC 24-010), transcribed and checked "
-                "against OGC 24-050 and 24-049.", body, scripts=visuals.NETWORK_SCRIPT)
+                "against OGC 24-050 and 24-049.", hide_hosts(body, meta), scripts=visuals.NETWORK_SCRIPT)
 
 
 # --- writing ---

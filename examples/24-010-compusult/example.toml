@@ -37,6 +37,9 @@
 #
 # [[mapping]]  24-010 identifier -> the identifier in 24-050 or 24-049, or "" for none; then `about` says
 #              what it is about
+#
+# hide_hosts   optional: start of URLs that the report and the page show as "…" (the producer's development
+#              servers); examples.sql keeps them as the figures show them
 
 title = "OGC 24-010, Annex B: Compusult's RBT GeoPackage"
 source = "https://docs.ogc.org/per/24-010.html"
@@ -44,6 +47,7 @@ producer = "Compusult's WES GeoPackager"
 figures = "B.4, B.5, B.6, B.11, B.13 to B.24"
 transcribed_by = "Claude, from the figure images of the HTML edition, 2026-12-02"
 report = "reports/24-010-examples.md"
+hide_hosts = ["https://tileserver-rbt-agc-dev.apps.kubic.dev.ngaxc.net"]
 include = [["A second producer: Tech Maven's script, described", "tech-maven.md"],
            ["The same run's Europe export: RBT_Europe.gpkg, read", "rbt-europe.md"]]
 structure = "The figures show data, not DDL, so the tables of 24-050 and 24-049 are made with the example SQL of those documents. The column names in each figure match that SQL (B.18 shows the columns of `gpkgext_symbols` in another order; B.23 has no header row). Results about what the DDL declares, such as primary keys and column types, rest on that SQL rather than on Compusult's tables."
