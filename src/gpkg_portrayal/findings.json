@@ -18,7 +18,12 @@
    ],
    "source": "reading",
    "quote_found": true,
-   "note": null,
+   "note": {
+    "finding": "contradiction/resolvable-uri",
+    "prs": [
+     704
+    ]
+   },
    "status": "open"
   },
   {
@@ -129,7 +134,13 @@
    ],
    "source": "reading",
    "quote_found": true,
-   "note": null,
+   "note": {
+    "finding": "missing/encoding-clauses",
+    "prs": [
+     709,
+     710
+    ]
+   },
    "status": "open"
   },
   {
@@ -147,7 +158,12 @@
    ],
    "source": "reading",
    "quote_found": true,
-   "note": null,
+   "note": {
+    "finding": "missing/normative-reference-24-049",
+    "prs": [
+     703
+    ]
+   },
    "status": "open"
   },
   {
@@ -277,7 +293,12 @@
    ],
    "source": "reading",
    "quote_found": true,
-   "note": null,
+   "note": {
+    "finding": "editorial/sld-name",
+    "prs": [
+     709
+    ]
+   },
    "status": "open"
   },
   {
@@ -296,7 +317,12 @@
    ],
    "source": "automatic",
    "quote_found": null,
-   "note": null,
+   "note": {
+    "finding": "nullable/gpkgext_styles/uri",
+    "prs": [
+     704
+    ]
+   },
    "status": "open"
   },
   {
@@ -317,7 +343,10 @@
    "note": {
     "finding": "unique/gpkgext_styles/uri",
     "comment": "/rec/geopackage-styling/styles-uris says style URIs SHOULD be unique when they can't resolve; the example SQL makes them unique always.",
-    "by": "Claude, reading the text"
+    "by": "Claude, reading the text",
+    "prs": [
+     704
+    ]
    },
    "status": "open"
   },
@@ -405,7 +434,15 @@
    ],
    "source": "reading",
    "quote_found": true,
-   "note": null,
+   "note": {
+    "finding": "missing/format-values",
+    "comment": "#710 gives `cscss` and `csjson` as format values, and #709 `sld`; /mapboxgl-style still doesn't name `mbstyle`.",
+    "by": "Claude, reading the pull requests",
+    "prs": [
+     709,
+     710
+    ]
+   },
    "status": "open"
   },
   {
@@ -442,7 +479,12 @@
    ],
    "source": "automatic",
    "quote_found": null,
-   "note": null,
+   "note": {
+    "finding": "nullable/gpkgext_symbols/uri",
+    "prs": [
+     704
+    ]
+   },
    "status": "open"
   },
   {
@@ -509,7 +551,12 @@
    ],
    "source": "automatic",
    "quote_found": null,
-   "note": null,
+   "note": {
+    "finding": "unique/gpkgext_symbol_content/uri",
+    "prs": [
+     704
+    ]
+   },
    "status": "open"
   },
   {
@@ -696,7 +743,12 @@
    ],
    "source": "reading",
    "quote_found": true,
-   "note": null,
+   "note": {
+    "finding": "missing/style-to-layers",
+    "prs": [
+     703
+    ]
+   },
    "status": "open"
   },
   {
@@ -717,7 +769,10 @@
    "note": {
     "finding": "reference:/req/geopackage-styling/semantic-annotations",
     "comment": "24-049 defines `/req/geopackage-semantic/semantic-annotations`: probably a slip in the prefix.",
-    "by": "Claude, reading 24-049"
+    "by": "Claude, reading 24-049",
+    "prs": [
+     703
+    ]
    },
    "status": "open"
   },
@@ -786,7 +841,12 @@
    ],
    "source": "reading",
    "quote_found": true,
-   "note": null,
+   "note": {
+    "finding": "missing/geodataclass-type",
+    "prs": [
+     703
+    ]
+   },
    "status": "open"
   },
   {

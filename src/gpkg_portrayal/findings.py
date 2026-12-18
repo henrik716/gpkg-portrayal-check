@@ -305,6 +305,11 @@ def collect(snapshot: dict, notes_path: Path, repo: Path) -> tuple[list[Finding]
     return findings, stale
 
 
+def _prs_line(note: dict) -> str:
+    """Our pull requests that address the finding, as Markdown links."""
+    return ", ".join(f"[#{n}]({SPEC_REPO}/pull/{n})" for n in note.get("prs", []))
+
+
 def _note_line(note: dict) -> str:
     status = note.get("status", "open")
     said = (f"{status}; " if status != "open" else "") + note.get("by", "unknown")
@@ -327,8 +332,10 @@ def render_markdown(snapshot: dict, findings: list[Finding], stale: list[dict]) 
     def entry(f: Finding) -> list[str]:
         lines = [f"- **{f.category}** · {f.summary}{where(f)} <sub>`{f.id}`</sub>"]
         lines += [f"  - {e}" for e in f.evidence]
-        if f.note:
+        if f.note and (f.note.get("comment") or f.note.get("status", "open") != "open"):
             lines.append(f"  - {_note_line(f.note)}")
+        if f.note and f.note.get("prs"):
+            lines.append(f"  - Addressed in {_prs_line(f.note)}")
         return lines
 
     open_ = [f for f in findings if f.status not in SET_ASIDE and f.quote_found is not False]

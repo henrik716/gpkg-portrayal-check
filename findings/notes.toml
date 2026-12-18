@@ -16,6 +16,8 @@
 #   comment   what was said
 #   by        who said it ("answered by Jérôme" is written by = "Jérôme St-Louis")
 #   where     optional: where it was said (an issue comment, a meeting)
+#   prs       optional: our pull requests on opengeospatial/geopackage that address it, e.g. [704]; their state
+#             (open or merged) comes from src/gpkg_portrayal/status.toml
 
 # --- From reading 24-050 (Claude, 2026-12-02) ---
 
@@ -187,6 +189,7 @@ by = "Claude, testing with GDAL's validate_gpkg.py"
 finding = "reference:/req/geopackage-styling/semantic-annotations"
 comment = "24-049 defines `/req/geopackage-semantic/semantic-annotations`: probably a slip in the prefix."
 by = "Claude, reading 24-049"
+prs = [703]  # defines /req/geopackage-styling/semantic-annotations in place of the TODO
 
 [[note]]
 finding = "reference:https://www.opengis.net/spec/geopackage-semantic/1.0/req/core"
@@ -197,6 +200,7 @@ by = "Claude, reading 24-049"
 finding = "unique/gpkgext_styles/uri"
 comment = "/rec/geopackage-styling/styles-uris says style URIs SHOULD be unique when they can't resolve; the example SQL makes them unique always."
 by = "Claude, reading the text"
+prs = [704]  # a style `uri`, when set, SHALL be unique
 
 [[note]]
 finding = "nullable/gpkgext_fonts/font"
@@ -209,3 +213,47 @@ finding = "nullable/gpkgext_fonts/glyphs"
 status = "explained"
 comment = "As for `font`: part 2 of /fonts requires at least one of the two."
 by = "Claude, reading the text"
+
+# --- Findings that our open pull requests address (checked against their diffs, 2026-12-18) ---
+
+[[note]]
+finding = "contradiction/resolvable-uri"
+prs = [704]  # "a resolvable URI" goes; the URI recommendations say what resolving returns
+
+[[note]]
+finding = "nullable/gpkgext_styles/uri"
+prs = [704]  # the style `uri` is optional
+
+[[note]]
+finding = "nullable/gpkgext_symbols/uri"
+prs = [704]  # the symbol `uri` is optional
+
+[[note]]
+finding = "unique/gpkgext_symbol_content/uri"
+prs = [704]  # UNIQUE(uri) in the example SQL
+
+[[note]]
+finding = "missing/geodataclass-type"
+prs = [703]  # a part on the `GeoDataClass` spelling; a table of known `type` values in 24-049
+
+[[note]]
+finding = "missing/style-to-layers"
+prs = [703]  # styles and `gpkg_contents` entries annotated with their GeoDataClasses
+
+[[note]]
+finding = "missing/normative-reference-24-049"
+prs = [703]  # 24-049 added to the normative references
+
+[[note]]
+finding = "missing/encoding-clauses"
+prs = [709, 710]
+
+[[note]]
+finding = "missing/format-values"
+comment = "#710 gives `cscss` and `csjson` as format values, and #709 `sld`; /mapboxgl-style still doesn't name `mbstyle`."
+by = "Claude, reading the pull requests"
+prs = [709, 710]
+
+[[note]]
+finding = "editorial/sld-name"
+prs = [709]  # "Styled Layer Descriptor"

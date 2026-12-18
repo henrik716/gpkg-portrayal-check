@@ -52,7 +52,7 @@ highlights = [
   "`gpkgext_symbols` has a `title` column, as the example SQL does but the requirement text doesn't (finding `columns/gpkgext_symbols/title`). Both producers fill it.",
   "Ten of the thirteen fonts have glyphs only and `font` NULL, which part 2 of /fonts allows.",
   "The GeoDataClasses are `http://www.opengis.net/def/geodataclass/NSG/0/rbt-…`, where Tech Maven's script writes `https://`. Under the \"simple identifier comparison\" of the definition these are different classes (finding `unstated/geodataclass-uri-form`).",
-  "What the figures can't show: whether the stored style sheets' sources point to the GeoDataClasses (part 2 of /mapboxgl-style), whether the Noto fonts are gzipped, as 24-010 says, rather than TrueType, and whether the sprites fit their sheets. These are questions 2 to 5 below. Tech Maven's script stores its styles unchanged and its fonts as zips of `.ttf` files.",
+  "What the figures can't show: whether the stored style sheets' sources point to the GeoDataClasses (part 2 of /mapboxgl-style), whether the Noto fonts are gzipped, as 24-010 says, rather than TrueType, and whether the sprites fit their sheets. These are questions 2 to 5 below, and the same run's Europe export answers them: its sources keep their TileJSON URLs, its Noto `font` BLOBs are gzipped HTML pages, and every sprite lies on its sheet. Tech Maven's script stores its styles unchanged and its fonts as zips of `.ttf` files.",
   "GDAL's validate_gpkg.py reports the two `vector-tiles` tables under GeoPackage Req 17, 39 and 43. That concerns the vector tiles extension, which 24-050 doesn't cover.",
 ]
 

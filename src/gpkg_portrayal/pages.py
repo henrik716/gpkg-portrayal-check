@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gpkg_portrayal import build, home, visuals
-from gpkg_portrayal.examples import Grouped, group, load_example
+from gpkg_portrayal.examples import Grouped, answers, group, load_example
 from gpkg_portrayal.findings import JSON_OUT as FINDINGS_JSON
 from gpkg_portrayal.spec_model import load_snapshot
 from gpkg_portrayal.validate import Result, validate
@@ -77,6 +77,8 @@ ul.parts { margin: 4px 0 8px; padding-left: 18px; } ul.parts ul { padding-left: 
 .out.differs { color: var(--differs); border-color: var(--differs); }
 .out.unspecified { color: var(--accent); border-color: var(--accent); }
 .out.holds, .out.not-checked, .out.not-applicable { color: var(--muted); }
+.sub.addressed { color: var(--accent); }
+.answer { margin: 6px 0 12px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 6px 6px 0; font-size: 13.5px; }
 .item { margin: 4px 0 8px; } .item .sub { color: var(--muted); font-size: 12.5px; }
 .aside { opacity: .65; }
 .fid { font-size: 11.5px; color: var(--muted); }
@@ -343,9 +345,13 @@ def finding_item(f: dict) -> str:
     text = (f'<div class="item{" aside" if aside else ""}"><span class="badge">'
             f'{visuals.swatch("cat-" + f["category"])}{esc(f["category"])}</span>'
             f'{md(f["summary"])} <span class="fid">{esc(f["id"])}</span>')
-    if note:
+    if note.get("comment"):
         status = f"Set aside, {f['status']}: " if aside else ""
         text += f'<div class="sub">{status}{md(note.get("comment", ""))} ({esc(note.get("by", ""))})</div>'
+    if note.get("prs"):
+        states = {p["n"]: p["state"] for p in home.load_status()["pr"]}
+        prs = ", ".join(f'<a href="{SPEC}/pull/{n}">#{n}</a> ({esc(states.get(n, "open"))})' for n in note["prs"])
+        text += f'<div class="sub addressed">Addressed in {prs}</div>'
     return text + "</div>"
 
 
@@ -531,7 +537,9 @@ def home_page(data: Data) -> str:
                                        ("Resting on a stand-in", outcomes(resting))], visuals.OUTCOME_ORDER)),
         home.tile(f"{REPO}/blob/main/reports/findings.md", "Findings on the text",
                   f"{len(open_findings)} open findings: where the text and its example SQL disagree, what the SQL "
-                  "decides that the text leaves open, and what is missing.",
+                  "decides that the text leaves open, and what is missing. "
+                  f"{sum(bool((f.get('note') or {}).get('prs')) for f in open_findings)} of them are addressed in "
+                  "our open pull requests.",
                   home.findings_thumb(Counter(f["category"] for f in open_findings), visuals.CATEGORY_ORDER)),
         home.tile(REPO, "Source and test cases",
                   "The extractor, the validator, the base GeoPackage and its test cases, and the tools that write "
@@ -620,6 +628,7 @@ def examples_page(data: Data) -> str:
     for g in resting:
         if g.rule and g.rule.get("question"):
             settles.setdefault(g.rule["question"], []).append(g)
+    answered = answers(build.EXAMPLES / EXAMPLE, meta)
     question_items = []
     for q in meta.get("question", []):
         item = f"<li>{md(q['ask'])} <em>Why:</em> {md(q['why'])}"
@@ -627,13 +636,19 @@ def examples_page(data: Data) -> str:
             item += " <em>Would settle:</em> " + "; ".join(
                 f"<code>{esc(g.result.requirement)}</code> {part_of(g.result)}{md(g.result.check)}"
                 for g in settles[q["id"]])
+        if q["id"] in answered:
+            title, answer = answered[q["id"]]
+            item += (f'<div class="answer"><span class="out holds">answered</span> by '
+                     f'<a href="#{slug(title)}">{esc(title)}</a>: {md(answer)}</div>')
         question_items.append(item + "</li>")
+    answered_note = (f'<p class="note">{len(answered)} of {len(question_items)} are answered by a GeoPackage read '
+                     "below; each answer is under its question.</p>" if answered else "")
     stand_ins = "".join(f"<tr><td><code>{esc(s['id'])}</code></td><td>{esc(s['kind'])}</td><td>{md(s['where'])}</td>"
                         f"<td>{md(s['shown'])}</td><td>{md(s['instead'])}</td></tr>" for s in meta.get("stand_in", []))
     mapping = "".join(f"<tr><td><code>{esc(m['rbt'])}</code></td><td>"
                       + (f"<code>{esc(m['here'])}</code>" if m["here"] else f'<span class="none">{esc(m.get("about", ""))}</span>')
                       + "</td></tr>" for m in meta.get("mapping", []))
-    includes = "".join(f'<section class="card"><h2>{esc(title)}</h2>'
+    includes = "".join(f'<section class="card" id="{slug(title)}"><h2>{esc(title)}</h2>'
                        f"{md_blocks((build.EXAMPLES / EXAMPLE / name).read_text(encoding='utf-8'))}</section>"
                        for title, name in meta.get("include", []))
     body = f"""<h1>{esc(meta['title'])}, checked against 24-050</h1>
@@ -657,7 +672,7 @@ the rows the figure shows tie together; B.23 is an excerpt, so there may be more
 lines.</p>{visuals.sa_network(data.rows)}<p class="note">Styles drawn faint have no rows in the excerpt.</p></section>
 <section class="card" id="evidence"><h2>Evidence from the figures</h2>{result_table(evidence, questions, False)}</section>
 <section class="card" id="resting"><h2>Resting on a stand-in</h2>{result_table(resting, questions, True)}</section>
-<section class="card" id="questions"><h2>Questions for Compusult</h2><ol>{''.join(question_items)}</ol></section>
+<section class="card" id="questions"><h2>Questions for Compusult</h2>{answered_note}<ol>{''.join(question_items)}</ol></section>
 <section class="card" id="stand-ins"><h2>Stand-ins</h2><div class="table-wrap"><table><thead><tr><th>Id</th><th>Kind</th>
 <th>Where</th><th>What the figures show</th><th>What stands in</th></tr></thead><tbody>{stand_ins}</tbody></table></div>
 </section>

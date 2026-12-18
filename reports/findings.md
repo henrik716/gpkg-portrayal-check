@@ -18,6 +18,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 
 - **contradiction** · /styles and /symbols call `uri` “a resolvable URI”, but the recommendations after them say style and symbol URIs SHOULD resolve only “where possible”, and give a `gpkgstyle::` / `gpkgsym::` form that doesn't resolve. ([06-styling.adoc:19](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L19), [06-styling.adoc:90](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L90)) <sub>`contradiction/resolvable-uri`</sub>
   - Text: “`uri`, a resolvable URI”
+  - Addressed in [#704](https://github.com/opengeospatial/geopackage/pull/704)
 - **inconsistent** · 3 of the 6 example tables declare their primary key AUTOINCREMENT (so that ids are never reused); the others don't. <sub>`consistency/styling/autoincrement`</sub>
   - `gpkgext_styles`: `id INTEGER PRIMARY KEY`
   - `gpkgext_stylesheets`: `id INTEGER PRIMARY KEY`
@@ -37,8 +38,10 @@ Automatic findings compare each requirement's text with the example SQL that fol
   - Text: “identifier:: https://fgs-dps.gs.mil/#rbt/conf”
 - **missing** · The CartoSym-CSS, CartoSym-JSON and SLD/SE clauses have one sentence each and no requirements (#697 item 3). ([06-styling.adoc:266](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L266)) <sub>`missing/encoding-clauses`</sub>
   - Text: “=== CartoSym-CSS Style Encoding Requirements”
+  - Addressed in [#709](https://github.com/opengeospatial/geopackage/pull/709), [#710](https://github.com/opengeospatial/geopackage/pull/710)
 - **missing** · The normative references are GeoPackage 1.4.0 (12-128r19) and 2D TMS (17-083r4). Semantic Annotations (24-049), which /mapboxgl-style depends on, is not among them. ([03-references.adoc:9](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/03-references.adoc#L9)) <sub>`missing/normative-reference-24-049`</sub>
   - Text: “[[[OGC17-083r4,OGC 17-083r4]]]”
+  - Addressed in [#703](https://github.com/opengeospatial/geopackage/pull/703)
 - **editorial** · 3 requirements have the same description, “For defining symbols”. <sub>`description/styling/for-defining-symbols`</sub>
   - `/req/geopackage-styling/symbols`
   - `/req/geopackage-styling/symbol-images`
@@ -55,15 +58,18 @@ Automatic findings compare each requirement's text with the example SQL that fol
   - Text: “[[CartoSymJSONLStyleClause]]”
 - **editorial** · “Stylable Layer Descriptior” should be “Styled Layer Descriptor”, the name of OGC SLD. ([06-styling.adoc:278](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L278)) <sub>`editorial/sld-name`</sub>
   - Text: “Stylable Layer Descriptior”
+  - Addressed in [#709](https://github.com/opengeospatial/geopackage/pull/709)
 
 ### [/req/geopackage-styling/styles](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L13): For defining styles
 
 - **unstated** · The text doesn't call `gpkgext_styles.uri` optional, but the example SQL lets it be NULL: is it required? <sub>`nullable/gpkgext_styles/uri`</sub>
   - Text: `uri`, a resolvable URI
   - SQL: `uri TEXT`
+  - Addressed in [#704](https://github.com/opengeospatial/geopackage/pull/704)
 - **unstated** · The example SQL makes `gpkgext_styles.uri` unique; the requirement text doesn't say so. <sub>`unique/gpkgext_styles/uri`</sub>
   - SQL: `UNIQUE(uri)`
   - Note (Claude, reading the text): /rec/geopackage-styling/styles-uris says style URIs SHOULD be unique when they can't resolve; the example SQL makes them unique always.
+  - Addressed in [#704](https://github.com/opengeospatial/geopackage/pull/704)
 - **missing** · No abstract test targets this requirement. <sub>`abstract-test:/req/geopackage-styling/styles`</sub>
 
 ### [/req/geopackage-styling/style-sheets](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L58): For encoding style sheets
@@ -76,6 +82,8 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **missing** · No abstract test targets this requirement. <sub>`abstract-test:/req/geopackage-styling/style-sheets`</sub>
 - **missing** · The values of `gpkgext_stylesheets.format` are only given as examples (`mbstyle`, `sld`). No value is defined for CartoSym-CSS or CartoSym-JSON, /mapboxgl-style doesn't say which value a Mapbox GL style sheet uses, and the text doesn't say whether `format` is a short name or a media type (as `gpkgext_symbol_content.format` is). ([06-styling.adoc:63](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L63)) <sub>`missing/format-values`</sub>
   - Text: “(e.g., `mbstyle` or `sld`)”
+  - Note (Claude, reading the pull requests): #710 gives `cscss` and `csjson` as format values, and #709 `sld`; /mapboxgl-style still doesn't name `mbstyle`.
+  - Addressed in [#709](https://github.com/opengeospatial/geopackage/pull/709), [#710](https://github.com/opengeospatial/geopackage/pull/710)
 
 ### [/req/geopackage-styling/symbols](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L84): For defining symbols
 
@@ -84,6 +92,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **unstated** · The text doesn't call `gpkgext_symbols.uri` optional, but the example SQL lets it be NULL: is it required? <sub>`nullable/gpkgext_symbols/uri`</sub>
   - Text: `uri`, a resolvable URI
   - SQL: `uri TEXT`
+  - Addressed in [#704](https://github.com/opengeospatial/geopackage/pull/704)
 - **missing** · No abstract test targets this requirement. <sub>`abstract-test:/req/geopackage-styling/symbols`</sub>
 
 ### [/req/geopackage-styling/symbol-styles](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L125): For associating symbols with the styles they belong to
@@ -99,6 +108,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **contradiction** · The text says `gpkgext_symbol_content.uri` is unique, but the example SQL has no UNIQUE constraint on it. <sub>`unique/gpkgext_symbol_content/uri`</sub>
   - Text: `uri`, a resolvable name to uniquely reference a specific content entry e.g., for use in Mapbox GL styles `sprite` property to reference a particular sprite sheet
   - SQL: `uri TEXT NOT NULL`
+  - Addressed in [#704](https://github.com/opengeospatial/geopackage/pull/704)
 - **missing** · No abstract test targets this requirement. <sub>`abstract-test:/req/geopackage-styling/symbol-content`</sub>
 
 ### [/req/geopackage-styling/fonts](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L242): For optionally including fonts
@@ -119,9 +129,11 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **missing** · No abstract test targets this requirement. <sub>`abstract-test:/req/geopackage-styling/mapboxgl-style`</sub>
 - **missing** · The only link described from a style to the data it portrays is the Mapbox GL source's `url` (`data` for a `geojson` source, or a `geoDataClass` property) set to a GeoDataClass. For the other encodings the document doesn't say how a style sheet is matched to layers or tile sets. Semantic annotations (24-049) could annotate a style with a GeoDataClass, but 24-050 doesn't say so. ([06-styling.adoc:291](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L291)) <sub>`missing/style-to-layers`</sub>
   - Text: “SHALL refer to the data of a `source` by setting its `url` field”
+  - Addressed in [#703](https://github.com/opengeospatial/geopackage/pull/703)
 - **missing** · `/req/geopackage-styling/semantic-annotations` is referred to, but none of the documents read (24-050, 24-049) defines it. <sub>`reference:/req/geopackage-styling/semantic-annotations`</sub>
   - Referred to by `/req/geopackage-styling/mapboxgl-style`
   - Note (Claude, reading 24-049): 24-049 defines `/req/geopackage-semantic/semantic-annotations`: probably a slip in the prefix.
+  - Addressed in [#703](https://github.com/opengeospatial/geopackage/pull/703)
 - **editorial** · “Styling rules encode according to the MapboxGL style sheets”: “encode” should be “encoded”. ([06-styling.adoc:290](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L290)) <sub>`editorial/encode-according`</sub>
   - Text: “Styling rules encode according to”
 - **editorial** · “However, it does not however limit” has “however” twice. ([06-styling.adoc:299](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/styling/sections/06-styling.adoc#L299)) <sub>`editorial/however-twice`</sub>
@@ -134,6 +146,7 @@ Automatic findings compare each requirement's text with the example SQL that fol
 - **missing** · No requirement says which rows `gpkg_extensions` needs for this extension, or gives the extension a name. <sub>`extension-declaration/semantic-annotations`</sub>
 - **missing** · The `type` value `GeoDataClass`, which /mapboxgl-style in 24-050 depends on, appears only in a NOTE. 24-049 defines no values for `type`, and doesn't say how it is spelled (the validator compares it without regard to case). ([06-semantic-annotations.adoc:46](https://github.com/opengeospatial/geopackage/blob/57df403874208ec366ffdc8fa8c3d875b67f929b/spec/semantic-annotations/sections/06-semantic-annotations.adoc#L46)) <sub>`missing/geodataclass-type`</sub>
   - Text: “to a `GeoDataClass` `type` of semantic annotation”
+  - Addressed in [#703](https://github.com/opengeospatial/geopackage/pull/703)
 - **missing** · `<<extension_table>>` refers to an anchor that the document doesn't define. <sub>`xref:semantic-annotations:extension_table`</sub>
   - At spec/semantic-annotations/sections/aa-ats.adoc:34
 

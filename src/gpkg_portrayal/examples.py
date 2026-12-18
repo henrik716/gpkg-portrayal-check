@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import re
 import sys
 import tomllib
 from collections import Counter
@@ -111,11 +112,28 @@ def counts(grouped: list[Grouped]) -> str:
     return ", ".join(f"{c[o]} {o}" for o in OUTCOMES if c[o]) or "none"
 
 
+ANSWER = re.compile(r"^- Question (\d+): (.+)$", re.MULTILINE)
+
+
+def answers(folder: Path, meta: dict) -> dict[str, tuple[str, str]]:
+    """The answers to the example's questions that its included sections give ("- Question N: …", as describe.py
+    writes them), by question id: (the section's title, the answer)."""
+    ids = [q["id"] for q in meta.get("question", [])]
+    out: dict[str, tuple[str, str]] = {}
+    for title, name in meta.get("include", []):
+        for m in ANSWER.finditer((folder / name).read_text(encoding="utf-8")):
+            n = int(m[1])
+            if 1 <= n <= len(ids):
+                out.setdefault(ids[n - 1], (title, m[2].strip()))
+    return out
+
+
 def render(folder: Path, meta: dict, snapshot: dict, grouped: list[Grouped]) -> str:
     commit_url = f"{SPEC_REPO}/tree/{snapshot['commit_sha']}"
     evidence = [g for g in grouped if not g.rests_on]
     resting = [g for g in grouped if g.rests_on]
     questions = {q["id"]: n for n, q in enumerate(meta.get("question", []), start=1)}
+    answered = answers(folder, meta)
     settles: dict[str, list[Grouped]] = {}
     for g in resting:
         if g.rule and g.rule.get("question"):
@@ -172,6 +190,9 @@ def render(folder: Path, meta: dict, snapshot: dict, grouped: list[Grouped]) -> 
             line += " *Would settle:* " + "; ".join(
                 f"{g.result.requirement}{f' part {g.result.part}' if g.result.part else ''}, {g.result.check}"
                 for g in settles[q["id"]]) + "."
+        if q["id"] in answered:
+            title, answer = answered[q["id"]]
+            line += f" **Answered** by the section \"{title}\" below: {answer}"
         out.append(line)
     out += [
         "",
