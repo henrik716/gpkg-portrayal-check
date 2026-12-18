@@ -1,5 +1,6 @@
-"""Write the pages published with GitHub Pages: docs/index.html (every requirement of 24-050 and 24-049 and how
-it is checked) and docs/examples.html (the 24-010 examples).
+"""Write the pages published with GitHub Pages: docs/index.html (the front page, see home.py),
+docs/requirements.html (every requirement of 24-050 and 24-049 and how it is checked) and docs/examples.html (the
+24-010 examples).
 
 Usage: uv run python -m gpkg_portrayal.pages [--check]
 
@@ -25,7 +26,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
-from gpkg_portrayal import build, visuals
+from gpkg_portrayal import build, home, visuals
 from gpkg_portrayal.examples import Grouped, group, load_example
 from gpkg_portrayal.findings import JSON_OUT as FINDINGS_JSON
 from gpkg_portrayal.spec_model import load_snapshot
@@ -35,7 +36,7 @@ DOCS = build.ROOT / "docs"
 REPO = "https://github.com/henrik716/gpkg-portrayal-check"
 SPEC = "https://github.com/opengeospatial/geopackage"
 EXAMPLE = "24-010-compusult"
-PAGES = [("index.html", "Requirements"), ("examples.html", "24-010 examples")]
+PAGES = [("index.html", "Overview"), ("requirements.html", "Requirements"), ("examples.html", "24-010 examples")]
 SHOWN_KINDS = ("requirement", "recommendation", "permission")
 SET_ASIDE = {"intended", "explained"}
 
@@ -278,7 +279,7 @@ def page(active: str, title: str, description: str, body: str, jump: list[tuple[
         '<!doctype html><html lang="en"><head><meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{esc(title)}</title>\n<meta name=\"description\" content=\"{esc(description)}\">\n"
-        f"<style>{CSS}{visuals.CSS}</style></head><body>\n"
+        f"<style>{CSS}{visuals.CSS}{home.CSS}</style></head><body>\n"
         '<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html">GeoPackage Portrayal draft check</a>'
         f'<nav aria-label="Pages">{links}</nav><div class="tools">{select}'
         '<button class="theme" type="button" aria-label="Switch between light and dark">◐ Auto</button></div></div></header>\n'
@@ -436,17 +437,6 @@ def requirements_page(data: Data) -> str:
         f'<a href="{REPO}">source and data</a> · <a href="{REPO}/blob/main/reports/findings.md">findings report</a>'
         "</p>"),
         *overview(data, reqs, open_findings),
-        ('<section class="card notyet"><h2>Not built yet</h2><p class="note">What #697 still asks for:</p><ul>'
-        "<li>Requirements for the CartoSym-CSS, CartoSym-JSON and SLD/SE encodings, in place of the placeholders "
-        "in 24-050 clauses 6.3 to 6.5, which have one sentence each so far (#697 item 3).</li>"
-        "<li>Feedback from implementers on the complexity of the three symbol tables (#697 item 4).</li>"
-        '</ul><p class="note">What this work will add beyond #697:</p><ul>'
-        "<li>Reference GeoPackages on real data, with one style in all four style sheet formats (CartoSym-CSS, "
-        "CartoSym-JSON, SLD/SE, Mapbox GL), read back out of the file and rendered: evidence for item 3.</li>"
-        "<li>An abstract test suite for Annex A, which an OAB review will look for. Annex A holds only tests "
-        "carried over from 24-010, commented out.</li>"
-        "</ul><p class=\"note\">Until then, the evidence on this page is the validator, its test cases and the "
-        "code-sprint tables.</p></section>"),
         ('<div class="filters" role="group" aria-label="Show">'
         '<button type="button" data-filter="all">All</button>'
         '<button type="button" data-filter="findings">With open findings</button>'
@@ -475,9 +465,118 @@ def requirements_page(data: Data) -> str:
                 "it does something else; <em>unspecified</em>, it does something the text doesn't settle; "
                 "<em>not-checked</em>, the check wasn't run. Where a GeoPackage differs, either the GeoPackage or "
                 "the text may be what should change.</p>")
-    return page("index.html", "GeoPackage Portrayal: requirements and how they are checked",
+    return page("requirements.html", "GeoPackage Portrayal: requirements and how they are checked",
                 "Every requirement of OGC 24-050 and 24-049, what a validator checks, the test cases, the findings "
                 "on the text and the 2024 code-sprint tables.", "\n".join(body), jump, FILTER_SCRIPT)
+
+
+# --- the front page ---
+
+def home_page(data: Data) -> str:
+    snap, status = data.snapshot, home.load_status()
+    reqs = {i: r for i, r in snap["requirements"].items() if r["kind"] in SHOWN_KINDS}
+    open_findings = [f for f in data.findings if f["status"] not in SET_ASIDE]
+    kinds = Counter(r["kind"] for r in reqs.values())
+    evidence = [g for g in data.example if not g.rests_on]
+    resting = [g for g in data.example if g.rests_on]
+    commit = f'<a href="{SPEC}/tree/{snap["commit_sha"]}">{esc(snap["commit"])}</a>'
+    def req(name: str, label: str) -> str:
+        ident = name if name.startswith("/") else f"/req/geopackage-styling/{name}"
+        return f'<a href="requirements.html#{slug(ident)}"><code>{esc(label)}</code></a>'
+
+    callouts = [
+        (1, f"Hillshade at 20% opacity: a rule in the style sheet ({req('style-sheets', 'gpkgext_stylesheets')}) for the "
+            "tiles in <code>hillshade3395</code>."),
+        (2, "Why the town is drawn at all: the style and the cultural vector tiles are annotated with the same "
+            "GeoDataClass (24-049)."),
+        (3, f"The lighthouse: the symbol named in the rule ({req('symbols', 'gpkgext_symbols')}), a rectangle "
+            f"({req('symbol-images', 'gpkgext_symbol_images')}) of a sprite sheet stored in the file "
+            f"({req('symbol-content', 'gpkgext_symbol_content')})."),
+        (4, f"The label, in Noto Sans from {req('fonts', 'gpkgext_fonts')}."),
+        (5, f"Road colour and width: another rule of the same style ({req('styles', 'gpkgext_styles')})."),
+    ]
+    steps = [
+        ("The data", home.data_svg(),
+         "A GeoPackage lists its tiles and features in <code>gpkg_contents</code>.",
+         '<a href="https://www.geopackage.org/spec/">GeoPackage</a> core'),
+        ("Its GeoDataClass", home.class_svg(),
+         "Semantic annotations tie the data and the style that portrays it to the same class.",
+         f'{req("/req/geopackage-semantic/semantic-annotations", "gpkgext_semantic_annotations")} (24-049); a requirement for it is '
+         f'proposed in <a href="{SPEC}/pull/703">#703</a>'),
+        ("A style for it", home.style_svg(),
+         "A style is one row; its style sheets, one per encoding, say how each feature type is drawn.",
+         f"{req('styles', 'gpkgext_styles')}, {req('style-sheets', 'gpkgext_stylesheets')}"),
+        ("The symbols it names", home.sprite_svg(),
+         "A name in the style sheet finds a symbol; the symbol finds its rectangle in a sprite sheet.",
+         f"{req('symbols', 'gpkgext_symbols')}, {req('symbol-images', 'gpkgext_symbol_images')}, "
+         f"{req('symbol-content', 'gpkgext_symbol_content')}"),
+        ("The fonts", home.font_svg(),
+         "Labels are set in fonts stored in the file, as a font file, as glyph ranges, or both.",
+         req("fonts", "gpkgext_fonts")),
+    ]
+    flow = "".join(f'<div class="step"><h3><span class="num">{n}</span>{esc(title)}</h3><div class="pic">{pic}</div>'
+                   f'<p>{text}</p><div class="tables">{tables}</div></div>'
+                   for n, (title, pic, text, tables) in enumerate(steps, start=1))
+    glance = glance_rows(data, reqs)
+    cards = [
+        home.tile("requirements.html", "Requirements",
+                  f"All {kinds['requirement']} requirements and {kinds['recommendation']} recommendations of 24-050 "
+                  f"and 24-049: the text, what the validator checks, the {len(data.cases)} test cases that break "
+                  "it, and the findings on the text.",
+                  home.glance_thumb(glance)),
+        home.tile("examples.html", "The 24-010 examples",
+                  "Compusult's RBT GeoPackage from the 2024 code sprint, transcribed from the report's figures "
+                  "and checked; and the same run's Europe export, read.",
+                  home.examples_thumb([("Evidence from the figures", outcomes(evidence)),
+                                       ("Resting on a stand-in", outcomes(resting))], visuals.OUTCOME_ORDER)),
+        home.tile(f"{REPO}/blob/main/reports/findings.md", "Findings on the text",
+                  f"{len(open_findings)} open findings: where the text and its example SQL disagree, what the SQL "
+                  "decides that the text leaves open, and what is missing.",
+                  home.findings_thumb(Counter(f["category"] for f in open_findings), visuals.CATEGORY_ORDER)),
+        home.tile(REPO, "Source and test cases",
+                  "The extractor, the validator, the base GeoPackage and its test cases, and the tools that write "
+                  "the examples back into the specification.",
+                  "<pre>$ … gpkg_portrayal.validate my.gpkg\n\n"
+                  "/req/geopackage-styling/symbols\n"
+                  "  holds        part 1  table\n  holds        part 1  columns\n"
+                  "  differs      part 1  `uri` is a URI\n  not-checked  part 1  `uri` resolves</pre>"),
+    ]
+    body = f"""{home.defs()}
+<section class="hero"><figure class="map">{home.map_svg()}</figure>
+<div><p class="eyebrow">OGC 24-050 · GeoPackage portrayal</p>
+<h1>Checking the GeoPackage portrayal requirements against real files</h1>
+<p class="lead">The GeoPackage Extension for Portrayal Information (OGC 24-050) lets one GeoPackage carry the look of
+its maps: styles, style sheets, symbols and fonts, tied to the data through Semantic Annotations (OGC 24-049). This
+site checks the requirement text with a validator built from it, test cases that break it, and the GeoPackages of
+the 2024 code sprint. What it shows are proposals for the GeoPackage SWG, not decisions;
+it is not a conformance test.</p>
+<div class="ctas"><a class="btn primary" href="requirements.html">Every requirement</a>
+<a class="btn" href="examples.html">The 24-010 examples</a></div></div></section>
+<ol class="callouts">{"".join(f'<li><span class="num">{n}</span><span>{t}</span></li>' for n, t in callouts)}</ol>
+<p class="note">The map is drawn for this page; no image from the code-sprint GeoPackages is used.</p>
+
+<h2 class="section-title">From the data to the map, in five tables</h2>
+<p class="section-lead">How a client that opens the GeoPackage finds the look of what it draws: follow the
+lighthouse.</p>
+<div class="flow">{flow}</div>
+
+<h2 class="section-title">One rule, four encodings</h2>
+<p class="section-lead">The lighthouse rule in each style sheet format 24-050 provides for. Each names the feature
+type, the symbol and the font by what the tables hold. Shortened from 24-050 and the pull requests that add the
+encodings.</p>
+<section class="card">{home.encodings()}</section>
+
+<h2 class="section-title">Explore</h2>
+<div class="cards">{"".join(cards)}</div>
+
+{home.status_card(status)}
+{home.beyond_card(status)}
+<p class="provenance">Requirement text from <code>opengeospatial/geopackage</code> {esc(snap['branch'])} at {commit}.
+<a href="{REPO}">Source and data</a>.</p>"""
+    return page("index.html", "GeoPackage Portrayal draft check",
+                "Checks of the requirement text of OGC 24-050 (GeoPackage portrayal) and 24-049 (semantic "
+                "annotations): a validator, test cases and the 2024 code-sprint GeoPackages.", body,
+                scripts=home.SCRIPT)
 
 
 # --- the 24-010 examples page ---
@@ -575,7 +674,8 @@ belong to the RBT profile or to vector tiles, which 24-050 doesn't cover.</p><di
 # --- writing ---
 
 def render(data: Data) -> dict[str, str]:
-    return {"index.html": requirements_page(data), "examples.html": examples_page(data), ".nojekyll": ""}
+    return {"index.html": home_page(data), "requirements.html": requirements_page(data),
+            "examples.html": examples_page(data), ".nojekyll": ""}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -31,10 +31,10 @@ work/24-010-compusult.gpkg + example.toml ──> examples.py ──> reports/24
     tech-maven.md (written by hand; nothing copied from Tech Maven's script)
 data/RBT_Europe.gpkg ──> tools/symbol_model.py ──> work/rbt-symbol-model-{A,B}.gpkg, and a summary on stdout
 
-[ 5. PAGES ]  python -m gpkg_portrayal.pages (pages.py, visuals.py)
-requirements.json + findings.json ──┬──> docs/index.html      every requirement and how it is checked
-+ the validator on the base, every  └──> docs/examples.html   the 24-010 examples, with rbt-europe.md
-  case and the example
+[ 5. PAGES ]  python -m gpkg_portrayal.pages (pages.py, visuals.py, home.py)
+requirements.json + findings.json ──┬──> docs/index.html          the front page (home.py, status.toml)
++ the validator on the base, every  ├──> docs/requirements.html   every requirement and how it is checked
+  case and the example              └──> docs/examples.html       the 24-010 examples, with rbt-europe.md
 
 [ 6. BACK INTO THE TEXT ]  python -m gpkg_portrayal.spec_examples
 example.toml ([[spec_table]]) ──> ../geopackage/spec/<document>/sections/examples/<table>.adoc
@@ -62,7 +62,8 @@ example.toml ([[spec_table]]) ──> ../geopackage/spec/<document>/sections/exa
 | [`reports/24-010-examples.md`](reports/24-010-examples.md) | The report on the 24-010 examples (generated). |
 | `src/gpkg_portrayal/spec_examples.py` | Writes the example tables of 24-050 and 24-049 in the clone of the specification, from the same transcription: one file per database table (`sections/examples/<table>.adoc`), which the clause files include next to the table's requirement, under the anchors the documents refer to, with each BLOB described by what the figure shows. A table too wide for the page is split into parts. |
 | `tools/symbol_model.py` | Tries the symbol model proposed on [#697](https://github.com/opengeospatial/geopackage/issues/697) (unique symbol URIs, symbols linked to styles through `Style` semantic annotations, a lookup rule) on `RBT_Europe.gpkg`: rewrites its symbol tables in two variants in `work/` and resolves every symbol name its style sheets ask for. A proposal, not a decision of the SWG. |
-| `src/gpkg_portrayal/pages.py` | Writes the pages in `docs/`, which GitHub Pages serves: `index.html` (every requirement and how it is checked) and `examples.html` (the 24-010 examples). They are built from the snapshot, the findings, and the validator's results on the base GeoPackage, every case and the example, and hold no build date. |
+| `src/gpkg_portrayal/pages.py` | Writes the pages in `docs/`, which GitHub Pages serves: `index.html` (the front page), `requirements.html` (every requirement and how it is checked) and `examples.html` (the 24-010 examples). They are built from the snapshot, the findings, and the validator's results on the base GeoPackage, every case and the example, and hold no build date. |
+| `src/gpkg_portrayal/home.py`, `status.toml` | The front page: a map drawn for it, with callouts to the tables that give each part of its look; the five steps from the data to the map; one style rule in the four style sheet formats; cards for the other pages; and where the items of #697 stand. `status.toml` is written by hand: update it when a pull request is opened or merged. |
 | `src/gpkg_portrayal/visuals.py` | The figures on the pages, as inline SVG and HTML: the tables of the two documents and their references, every requirement at a glance, the findings by category, the 24-010 results by outcome, and what the example's semantic annotations tie together. |
 | `tests/` | Tests for the tools, run on small fixture documents rather than the live specification. |
 

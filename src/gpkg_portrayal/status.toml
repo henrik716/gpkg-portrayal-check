@@ -1,0 +1,81 @@
+# Where the work on opengeospatial/geopackage#697 stands, for the front page (docs/index.html).
+# Written by hand: update it when a pull request is opened, merged or closed, then rebuild the pages.
+
+as_of = "2026-12-18"
+
+[[item]]
+n = 1
+ask = "Include Compusult's examples from the RBT code sprint (OGC 24-010 Annex B) in 24-050 and 24-049"
+state = "done"
+prs = [698]
+
+[[item]]
+n = 2
+ask = "Compare those examples and our own implementation with the requirements"
+state = "review"
+prs = [700, 701, 702, 703, 704, 708]
+note = "The 24-010 examples page and the validator are the comparison; the pull requests are what came out of it."
+
+[[item]]
+n = 3
+ask = "Replace the placeholders of the CartoSym-CSS, CartoSym-JSON and SLD/SE requirements classes"
+state = "review"
+prs = [709, 710]
+
+[[item]]
+n = 4
+ask = "Ask implementers for feedback on the complexity of the three symbol tables"
+state = "todo"
+prs = []
+
+# What this work adds beyond #697.
+[[beyond]]
+text = "Reference GeoPackages on real data, with one style in all four style sheet formats, read back out of the file and rendered."
+
+[[beyond]]
+text = "An abstract test suite for Annex A, which an OAB review will look for. Annex A holds only tests carried over from 24-010, commented out."
+
+[[pr]]
+n = 698
+title = "Implementation examples from the RBT code sprint"
+state = "merged"
+
+[[pr]]
+n = 700
+title = "gpkgext_symbols.uri unique"
+state = "merged"
+
+[[pr]]
+n = 701
+title = "Symbols linked to styles through Style annotations"
+state = "merged"
+
+[[pr]]
+n = 702
+title = "SQL examples for symbol lookup and name uniqueness"
+state = "merged"
+
+[[pr]]
+n = 703
+title = "GeoDataClass annotations of styles and data"
+state = "open"
+
+[[pr]]
+n = 704
+title = "Optional URIs and the symbol lookup"
+state = "open"
+
+[[pr]]
+n = 708
+title = "Family, weight and style for fonts"
+state = "open"
+
+[[pr]]
+n = 709
+title = "SLD/SE style encoding"
+state = "open"
+
+[[pr]]
+n = 710
+title = "CartoSym-CSS and CartoSym-JSON style encodings"
+state = "open"

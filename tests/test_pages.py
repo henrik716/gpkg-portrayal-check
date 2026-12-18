@@ -32,7 +32,7 @@ def test_docs_are_current(rendered):
 
 
 def test_every_requirement_appears(data, rendered):
-    index = rendered["index.html"]
+    index = rendered["requirements.html"]
     shown = [i for i, r in data.snapshot["requirements"].items() if r["kind"] in pages.SHOWN_KINDS]
     assert shown
     for ident in shown:
@@ -49,7 +49,7 @@ def test_slugs_are_unique(data):
 
 
 def test_spec_links_point_to_existing_lines(data, rendered):
-    links = set(SPEC_LINK.findall(rendered["index.html"]))
+    links = set(SPEC_LINK.findall(rendered["requirements.html"]))
     assert links
     assert {sha for sha, _, _ in links} == {data.snapshot["commit_sha"]}
     if not (SPEC_CLONE / ".git").exists():
@@ -66,7 +66,7 @@ def test_spec_links_point_to_existing_lines(data, rendered):
 
 
 def test_filters_match_the_data(data, rendered):
-    index = rendered["index.html"]
+    index = rendered["requirements.html"]
     open_reqs = {f["requirement"] for f in data.findings if f.get("requirement") and f["status"] not in pages.SET_ASIDE}
     shown = [i for i, r in data.snapshot["requirements"].items() if r["kind"] in pages.SHOWN_KINDS]
     for ident in shown:
@@ -78,7 +78,7 @@ def test_filters_match_the_data(data, rendered):
 
 
 def test_every_case_that_differs_is_linked(data, rendered):
-    index = rendered["index.html"]
+    index = rendered["requirements.html"]
     shown = {i for i, r in data.snapshot["requirements"].items() if r["kind"] in pages.SHOWN_KINDS}
     linked = 0
     for case in data.cases:
