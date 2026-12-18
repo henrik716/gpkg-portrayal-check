@@ -35,7 +35,7 @@ CSS = """
 .btn.primary:hover { background:var(--accent-hover); border-color:var(--accent-hover); color:#fff; }
 .callouts { list-style:none; padding:0; margin:12px 0 0; display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:6px 18px; font-size:13.5px; }
 .callouts li { display:flex; gap:8px; align-items:flex-start; }
-.num { flex:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--accent-fill);
+.callouts .num, .step .num { flex:none; display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--accent-fill);
   color:#fff; font-size:11.5px; font-weight:600; margin-top:1px; }
 .section-title { font-size:21px; margin: 36px 0 4px; }
 .section-lead { color:var(--muted); margin:0 0 14px; max-width:860px; }
