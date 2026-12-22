@@ -401,7 +401,7 @@ excerpt = true
 # figure's `uri` is the symbol name; nothing in the pilot returns one symbol's image, so NULL rather than a made-up URL.
 adapted = true
 null = ["uri"]
-note = "`uri` is NULL where the figure has the symbol's name"
+note = "the figure repeats each symbol's name in `uri`, which is NULL here"
 # The computed width (1) is narrower than `description`, which also holds only NULL.
 cols = "1,4,4,2,2"
 

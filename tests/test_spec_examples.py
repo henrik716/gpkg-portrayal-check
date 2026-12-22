@@ -69,7 +69,7 @@ def test_geodataclass_uris_are_https(files):
 def test_adapted_to_the_recommendations(files):
     """Jérôme on #697 (2026-12-09): the examples show what 24-050 recommends, not what the pilot did."""
     symbols = styling(files, "gpkgext_symbols")
-    assert "(adapted from <<OGC24-010>>, Figure B.18, an excerpt; `uri` is NULL where the figure has the symbol's name)" in symbols
+    assert "(adapted from <<OGC24-010>>, Figure B.18, an excerpt; the figure repeats each symbol's name in `uri`, which is NULL here)" in symbols
     assert "|2 |dot-8 |dot-8 |_NULL_ |_NULL_" in symbols  # B.18 has the symbol's name in uri
     content = styling(files, "gpkgext_symbol_content")
     assert "(adapted from <<OGC24-010>>, Figure B.16; each `uri` is the `sprite` URL of the figure followed by `.png`)" in content
