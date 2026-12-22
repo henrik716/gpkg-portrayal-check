@@ -16,7 +16,7 @@ import pytest
 from gpkg_portrayal.build import ROOT
 
 SPEC_CLONE = ROOT.parent / "geopackage"
-SPEC_REF = "fdbfe1b0c2db5537484e0c4ebd17c0be85d2440c"  # #704, branch symbol-uris-optional
+SPEC_REF = "5db7056b781bc879b622e93b2eb539bb263a1676"  # #704, branch symbol-uris-optional
 STYLING = "spec/styling/sections/06-styling.adoc"
 SEMANTIC = "spec/semantic-annotations/sections/06-semantic-annotations.adoc"
 SQL_BLOCK = re.compile(r"\[source,sql\]\n----\n(.*?)\n----", re.DOTALL)
